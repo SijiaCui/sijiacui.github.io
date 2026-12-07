@@ -23,7 +23,7 @@ repository               : "SijiaCui/sijiacui.github.io"
 #               Additional customization can be done by editing /_includes/author-profile.html
 author:
   # Biographic information
-  avatar           : "profile.png"
+  avatar           : "avatar.jpg"
   name             : "Sijia Cui (崔斯佳)"
   pronouns         : # example: "she/her"  
   bio              : "Ph.D. candidate · LLM post-training, RL & agents"

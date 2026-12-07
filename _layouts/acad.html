@@ -1,0 +1,58 @@
+---
+# Home page layout: top nav + sticky profile sidebar + content (AcadHomepage-style).
+---
+{% include base_path %}
+{% assign author = site.author %}
+<!doctype html>
+<html lang="{{ site.locale | slice: 0,2 }}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+{% include seo.html %}
+{% include head/custom.html %}
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{{ base_path }}/assets/css/acad.css">
+</head>
+<body>
+<header class="acad-top">
+  <nav class="acad-nav" aria-label="Sections">
+    <a class="acad-brand" href="{{ base_path }}/">{{ site.title }}</a>
+    <div class="acad-links">
+      <a href="#about">About Me</a>
+      <a href="#news">News</a>
+      <a href="#pubs">Publications</a>
+      <a href="#honors">Honors</a>
+      <a href="#edu">Education</a>
+      <a href="#intern">Internships</a>
+    </div>
+  </nav>
+</header>
+
+<div class="acad-wrap">
+  <aside class="acad-side">
+    {% if author.avatar contains "://" %}{% assign avatar = author.avatar %}{% else %}{% assign avatar = author.avatar | prepend: "/images/" | prepend: base_path %}{% endif %}
+    <img class="acad-avatar" src="{{ avatar }}" alt="{{ author.name }}" width="180" height="180" fetchpriority="high">
+    <div class="acad-who">
+      <div class="acad-name">{{ author.name }}</div>
+      {% if author.bio %}<div class="acad-bio">{{ author.bio }}</div>{% endif %}
+    </div>
+    <ul class="acad-contact">
+      {% if author.location %}<li><i class="fas fa-fw fa-location-dot" aria-hidden="true"></i>{{ author.location }}</li>{% endif %}
+      {% if author.employer %}<li><i class="fas fa-fw fa-building-columns" aria-hidden="true"></i>{{ author.employer }}</li>{% endif %}
+      {% if author.email %}<li><a href="mailto:{{ author.email }}"><i class="fas fa-fw fa-envelope" aria-hidden="true"></i>Email</a></li>{% endif %}
+      {% if author.googlescholar %}<li><a href="{{ author.googlescholar }}"><i class="ai ai-fw ai-google-scholar" aria-hidden="true"></i>Google Scholar</a></li>{% endif %}
+      {% if author.github %}<li><a href="https://github.com/{{ author.github }}"><i class="fab fa-fw fa-github" aria-hidden="true"></i>GitHub</a></li>{% endif %}
+      <li><a href="{{ base_path }}/cv/"><i class="fas fa-fw fa-file-lines" aria-hidden="true"></i>CV</a></li>
+    </ul>
+  </aside>
+
+  <main class="acad-main">
+{{ content }}
+  </main>
+</div>
+
+<footer class="acad-foot">© {{ site.time | date: "%Y" }} {{ site.title }} · Built with Jekyll, design inspired by <a href="https://github.com/RayeRen/acad-homepage.github.io">AcadHomepage</a>.</footer>
+</body>
+</html>

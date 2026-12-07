@@ -1,0 +1,33 @@
+{%- comment -%}
+  Publication list for the home page: every file in _publications, newest first, grouped by year.
+  Optional front matter per paper:
+    short       – method name shown on the figure placeholder (e.g. SEER)
+    badge       – small label, e.g. "EMNLP 2025" or "Under review"
+    status      – accepted | review | preprint  (accepted gets the accent badge colour)
+    authors     – author list (HTML allowed, bold your own name)
+    venue_short – venue line on the home page (falls back to venue)
+    arxiv       – link to the paper
+    figure      – framework / method figure, e.g. /images/papers/seer.png (a placeholder is shown when empty)
+  Kept on single lines so kramdown passes it through as raw HTML.
+{%- endcomment -%}
+{%- assign pubs = site.publications | sort: "date" | reverse -%}
+{%- assign last_year = "" -%}
+<div class="pub-list">
+{%- for paper in pubs -%}
+{%- assign year = paper.date | date: "%Y" -%}
+{%- if year != last_year -%}<div class="pub-year"><span>{{ year }}</span></div>{%- assign last_year = year -%}{%- endif -%}
+<div class="pub">
+{%- if paper.figure and paper.figure != "" -%}
+{%- if paper.figure contains "://" -%}{%- assign fig = paper.figure -%}{%- else -%}{%- assign fig = paper.figure | relative_url -%}{%- endif -%}
+<a class="pub-fig" href="{{ fig }}"><img src="{{ fig }}" alt="{{ paper.short | default: paper.title }} framework figure" loading="lazy"></a>
+{%- else -%}
+<div class="pub-fig pub-fig--empty" title="{{ paper.short }} figure coming soon"><svg viewBox="0 0 240 60" aria-hidden="true"><rect x="2" y="16" width="56" height="28" rx="6" fill="none" stroke="#a9b8ca" stroke-width="2"/><rect x="92" y="6" width="56" height="48" rx="6" fill="#dfe7f1" stroke="#a9b8ca" stroke-width="2"/><rect x="182" y="16" width="56" height="28" rx="6" fill="none" stroke="#a9b8ca" stroke-width="2"/><path d="M60 30h26M150 30h26M80 25l6 5-6 5M170 25l6 5-6 5" fill="none" stroke="#a9b8ca" stroke-width="2"/></svg></div>
+{%- endif -%}
+<div class="pub-text">
+{%- if paper.arxiv -%}<a class="pub-title" href="{{ paper.arxiv }}">{{ paper.title }}</a>{%- else -%}<span class="pub-title">{{ paper.title }}</span>{%- endif -%}
+<span class="pub-authors">{{ paper.authors | default: paper.citation }}</span>
+<span class="pub-meta">{%- if paper.badge -%}<span class="pub-badge{% if paper.status == 'accepted' %} pub-badge--accepted{% endif %}">{{ paper.badge }}</span>{%- endif -%}<em>{{ paper.venue_short | default: paper.venue }}</em>{%- if paper.arxiv -%}<a href="{{ paper.arxiv }}">arXiv</a>{%- endif -%}</span>
+</div>
+</div>
+{%- endfor -%}
+</div>
