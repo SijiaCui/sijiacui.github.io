@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>规则、牌型与概率 · 德州扑克理论</title>
+<meta name="description" content="无限注德州扑克的规则、位置、牌型大小，以及穷举计算得到的牌型概率、翻牌击中概率和牌面纹理分布。">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+<div class="shell">
+<nav class="side" id="side" aria-label="站点目录"></nav>
+<div>
+<header class="topbar"></header>
+<main><div class="page">
+
+<p class="kicker"><span class="sp">♠︎</span>基础与理论</p>
+<h1>规则、牌型与概率</h1>
+<p class="lede">每个理论问题最后都要落到“这件事发生的概率有多大”。本页的概率全部由穷举或精确组合计算得出，不是凭经验估计。</p>
+<ul class="toc"><li><a href="#flow">一手牌的流程</a></li><li><a href="#pos">位置</a></li><li><a href="#rank">牌型与概率</a></li><li><a href="#start">起手牌</a></li><li><a href="#flop">翻牌击中什么</a></li><li><a href="#texture">牌面纹理有多常见</a></li><li><a href="#meet">撞上大牌的概率</a></li><li><a href="#deal">随手发一局</a></li></ul>
+
+<h2 id="flow">一手牌的流程</h2>
+<div class="prose">
+<p>无限注德州扑克（No-Limit Hold'em，NLHE）每人发两张底牌，桌面最多五张公共牌，用七张里最好的五张比大小。每轮下注时可以过牌、下注、跟注、加注或弃牌，“无限注”指任何时候都可以把面前全部筹码推进去。</p>
+<ol>
+  <li><strong>盲注</strong>：按钮左边两位强制下小盲（SB，0.5bb）和大盲（BB，1bb）。本站所有数字都以大盲 bb 为单位。</li>
+  <li><strong>翻牌前</strong>（preflop）：从大盲左手的 UTG 开始行动，大盲最后行动。</li>
+  <li><strong>翻牌</strong>（flop）：发三张公共牌，从按钮左边第一位仍在牌局中的玩家开始行动，按钮最后。</li>
+  <li><strong>转牌</strong>（turn）和<strong>河牌</strong>（river）：各发一张，行动顺序同翻牌。</li>
+  <li><strong>摊牌</strong>（showdown）：河牌下注结束后仍有两人以上，比牌，牌型相同按踢脚比较，完全相同则平分底池。</li>
+</ol>
+<p>第一个加注叫开池（open / RFI，raise first in），对开池再加注叫 3bet，再往上依次是 4bet、5bet。翻前最后一个加注的人在翻牌圈继续下注，叫持续下注（c-bet）。</p>
+</div>
+
+<h2 id="pos">位置</h2>
+<div class="split">
+<div class="prose">
+<p>六人桌六个座位从先到后：UTG、HJ（劫位）、CO（关煞位）、BTN（按钮）、SB、BB。翻牌后按钮永远最后行动，能先看到所有人的动作再决定，这叫<strong>有位置</strong>（in position，IP）；先行动的一方叫<strong>无位置</strong>（out of position，OOP）。</p>
+<p>位置的价值来自信息：最后行动的人能更好地实现自己的权益（equity realization），所以同一手牌在 BTN 能盈利入池，在 UTG 可能就该弃掉。这也是开池范围从 UTG 的约 16% 一路放宽到 BTN 约 39% 的原因（见<a href="preflop.html">翻前策略</a>）。</p>
+<p>盲注位已经被迫投入筹码，跟注更便宜，但翻牌后几乎总是无位置。大盲是全桌唯一长期亏钱也合理的位置：它要做的是少亏，而不是赚钱。</p>
+</div>
+<figure class="fig" style="margin-top:0">
+<svg id="tableSvg" viewBox="0 0 420 260" role="img" aria-label="六人桌座位示意图"></svg>
+<figcaption class="cap">翻前从 UTG 开始顺时针行动；翻牌后从 SB 开始，BTN 最后。</figcaption>
+</figure>
+</div>
+
+<h2 id="rank">牌型与概率</h2>
+<p class="prose">下表“5 张”指直接发 5 张牌，“7 张”指从 7 张牌里取最好 5 张（德州扑克的实际情况）。7 张牌共 133,784,560 种组合，本站评估器穷举全部组合得到下表，每一类都与公认数值完全一致。</p>
+<div class="tblwrap"><table class="tbl" id="rankTbl">
+<thead><tr><th>牌型</th><th>例子</th><th class="r">5 张概率</th><th class="r">7 张组合数</th><th class="r">7 张概率</th><th class="r">约每多少手一次</th></tr></thead><tbody></tbody></table></div>
+<div class="note prose"><p>两个容易忽略的事实：七张牌时，<strong>一对</strong>（43.8%）比高牌（17.4%）常见得多；拿到<strong>两对</strong>的概率（23.5%）也比只有高牌更大。所以河牌摊牌时“一对”往往只是中等牌力。</p></div>
+
+<h2 id="start">起手牌</h2>
+<div class="prose">
+<p>两张底牌共有 C(52,2) = 1326 种具体组合。按点数和是否同花归并后只有 169 类：13 种对子、78 种同花、78 种杂色。每类包含的组合数不同，这决定了范围里各类牌的权重：</p>
+</div>
+<div class="tblwrap"><table class="tbl">
+<thead><tr><th>类型</th><th>例子</th><th class="r">每类组合数</th><th class="r">类别数</th><th class="r">占全部组合</th></tr></thead>
+<tbody>
+<tr><td>对子</td><td>AA、77</td><td class="r">6</td><td class="r">13</td><td class="r">5.88%</td></tr>
+<tr><td>同花</td><td>AKs、76s</td><td class="r">4</td><td class="r">78</td><td class="r">23.53%</td></tr>
+<tr><td>杂色</td><td>AKo、72o</td><td class="r">12</td><td class="r">78</td><td class="r">70.59%</td></tr>
+</tbody></table></div>
+<div class="prose">
+<p>常用数字：拿到某一种对子（比如 AA）的概率是 6/1326 ≈ 0.45%，约每 221 手一次；拿到 AK（同花或杂色）是 16/1326 ≈ 1.21%；拿到 QQ+ 或 AK 是 34/1326 ≈ 2.56%。</p>
+<p>同花到底值多少？用本站计算的对随机牌胜率比较同点数的同花和杂色：<span id="suitedGain">计算中</span>。同花的价值主要体现在能做成同花和更好的听牌，而不是单纯的摊牌胜率。</p>
+</div>
+
+<h2 id="flop">翻牌击中什么</h2>
+<p class="prose">下面的概率都是精确组合计算：手牌已知后剩 50 张牌，翻牌有 C(50,3) = 19,600 种。</p>
+<div class="tblwrap"><table class="tbl" id="flopTbl">
+<thead><tr><th>手牌</th><th>事件</th><th class="r">概率</th><th>说明</th></tr></thead><tbody></tbody></table></div>
+<div class="note prose"><p>口袋对子翻牌击中暗三条（set）只有约 11.8%，大约每 8.5 次中 1 次，到河牌累计约 19.2%。这就是“set mining”（拿小对子跟注只为中暗三）需要深筹码和足够隐含赔率的原因：粗略经验是跟注金额不超过有效筹码的 1/15 到 1/20。详细计算见<a href="math.html#implied">隐含赔率</a>。</p></div>
+
+<h2 id="texture">牌面纹理有多常见</h2>
+<div class="split">
+<div class="prose">
+<p>翻牌的花色和点数结构叫<strong>牌面纹理</strong>（board texture），它决定了谁的范围更占优，进而决定持续下注的频率和尺寸（见<a href="postflop.html">翻后策略</a>）。在全部 22,100 种翻牌里：</p>
+<ul id="texList"></ul>
+<p>这些比例和求解器汇总报告里各类牌面的权重一致，读汇总数据时可以用它们判断某类牌面在实战中出现得有多频繁。</p>
+</div>
+<figure class="fig" style="margin-top:0">
+<h4>翻牌最大的一张是什么</h4>
+<svg id="hiChart" role="img" aria-label="翻牌最大牌点分布柱状图"></svg>
+<figcaption class="cap">A 高牌面约占五分之一，9 或更小作为最大牌的牌面合计约 23%。</figcaption>
+</figure>
+</div>
+
+<h2 id="meet">撞上大牌的概率</h2>
+<p class="prose">拿着 KK 最怕的是有人拿 AA。下表是你持有 KK 时，至少一个对手持有 AA 的精确概率（容斥原理计算）：</p>
+<div class="tblwrap"><table class="tbl" id="kkTbl"><thead><tr><th>对手人数</th><th class="r">至少一人持有 AA</th><th>相当于</th></tr></thead><tbody></tbody></table></div>
+<p class="prose">六人桌（5 个对手）只有约 2.4%。所以 100bb 时 KK 翻前几乎从不弃牌：就算对手 5bet 全下，AA 在他范围里的占比也远低于直觉。</p>
+
+<h2 id="deal">随手发一局</h2>
+<div class="fig">
+<div class="ctrl"><button class="btn primary" id="dealBtn" type="button">发一局（2 人）</button><span class="small">自动识别每人的最大牌型并比较。</span></div>
+<div id="dealOut" class="out" aria-live="polite"></div>
+</div>
+
+</div></main>
+</div>
+</div>
+<script src="assets/js/core.js"></script>
+<script src="assets/js/ui.js"></script>
+<script src="assets/js/data/prob.js"></script>
+<script src="assets/js/data/equity.js"></script>
+<script>
+(function(){
+  var P=PKD.PROB;
+  /* 座位图 */
+  var seats=[['BTN',330,200],['SB',210,232],['BB',90,200],['UTG',58,82],['HJ',210,28],['CO',362,82]];
+  var s='<ellipse cx="210" cy="130" rx="168" ry="88" fill="none" stroke="var(--felt)" stroke-width="10" opacity=".25"/><ellipse cx="210" cy="130" rx="150" ry="72" fill="var(--felt-soft)" stroke="var(--line)"/>';
+  var pre={UTG:1,HJ:2,CO:3,BTN:4,SB:5,BB:6}, post={SB:1,BB:2,UTG:3,HJ:4,CO:5,BTN:6};
+  seats.forEach(function(x){s+='<g><circle cx="'+x[1]+'" cy="'+x[2]+'" r="25" fill="var(--sheet)" stroke="'+(x[0]==='BTN'?'var(--blue)':'var(--line)')+'" stroke-width="'+(x[0]==='BTN'?2.5:1.2)+'"/><text x="'+x[1]+'" y="'+(x[2]-2)+'" text-anchor="middle" style="font:700 13px var(--sans);fill:var(--ink)">'+x[0]+'</text><text x="'+x[1]+'" y="'+(x[2]+13)+'" text-anchor="middle" style="font:11px var(--sans);fill:var(--muted)">前'+pre[x[0]]+' · 后'+post[x[0]]+'</text></g>';});
+  s+='<text x="210" y="126" text-anchor="middle" style="font:600 13px var(--sans);fill:var(--felt)">数字＝行动顺序</text><text x="210" y="144" text-anchor="middle" style="font:12px var(--sans);fill:var(--muted)">“前”翻牌前　“后”翻牌后</text>';
+  PK.$('tableSvg').innerHTML=s;
+  /* 牌型表 */
+  var ex=['AsJd8c5h3s','KhKc9d6s2h','QsQd7h7c4s','8s8h8dKc3d','9c8d7h6s5c','AhJh8h4h2h','TsTdTc4h4d','7s7h7d7cKs','9h8h7h6h5h'];
+  var cnt7=[23294460,58627800,31433400,6461620,6180020,4047644,3473184,224848,41584];
+  var rows='';
+  for(var k=8;k>=0;k--){
+    var cards=ex[k].match(/../g).map(function(c){return PK.cardHTML(c);}).join('');
+    var p7=P.seven[k], p5=P.five[k];
+    rows+='<tr><td><strong>'+PK.CAT_NAMES[k]+'</strong><br><span class="small">'+PK.CAT_EN[k]+'</span></td><td style="font-size:12px;white-space:nowrap">'+cards+'</td><td class="r">'+fmtP(p5)+'</td><td class="r">'+cnt7[k].toLocaleString('en-US')+'</td><td class="r">'+fmtP(p7)+'</td><td class="r">'+(p7>0.4?'≈ 每 '+(1/p7).toFixed(1)+' 次':'1 / '+Math.round(1/p7).toLocaleString('en-US'))+'</td></tr>';
+  }
+  PK.$('rankTbl').tBodies[0].innerHTML=rows;
+  function fmtP(x){return x>=0.01?(x*100).toFixed(2)+'%':x>=0.0001?(x*100).toFixed(4)+'%':(x*100).toFixed(5)+'%';}
+  /* 同花增益 */
+  var E=PKD.EQ, diffs=[];
+  E.classes.forEach(function(h,i){if(h.length===3&&h[2]==='s'){var o=E.classes.indexOf(h.slice(0,2)+'o');diffs.push(E.vs1[i]-E.vs1[o]);}});
+  var avg=diffs.reduce(function(a,b){return a+b;},0)/diffs.length, mx=Math.max.apply(null,diffs), mn=Math.min.apply(null,diffs);
+  PK.$('suitedGain').textContent='78 对里同花平均多 '+(avg*100).toFixed(1)+' 个百分点，最少 '+(mn*100).toFixed(1)+'、最多 '+(mx*100).toFixed(1)+' 个百分点（例如 AKs 对随机牌 '+(E.vs1[E.classes.indexOf('AKs')]*100).toFixed(1)+'%，AKo '+(E.vs1[E.classes.indexOf('AKo')]*100).toFixed(1)+'%）';
+  /* 翻牌表 */
+  var F=P.flop, fr=[
+    ['口袋对子','翻牌成暗三条或更好',F.pair_set_or_better,'赔率约 7.5 : 1'],
+    ['口袋对子','翻牌成四条',F.pair_quads,''],
+    ['口袋对子','到河牌累计成三条或更好',P.pp_set_by_river,'两张公共牌机会'],
+    ['同花（如 AKs）','翻牌直接成同花',F.suited_flush,''],
+    ['同花','翻牌形成同花听牌（4 张同花）',F.suited_fd,'再来两张约 35% 成花'],
+    ['同花','翻牌出现后门同花（3 张同花）',F.suited_backdoor,''],
+    ['同花','到河牌累计成同花',P.suited_flush_by_river,''],
+    ['两张不同点（如 AK）','翻牌至少击中一对',F.unpaired_pair_or_better,'约 3 次 1 次'],
+    ['两张不同点','翻牌两张都击中（两对）',F.unpaired_two_pair_using_both,''],
+    ['同花连张（98s）','翻牌直接成顺子',F.connector_straight,''],
+    ['同花连张（98s）','翻牌形成 8 张补牌的顺子听牌',F.connector_8out_straight_draw,'两头顺或双卡顺']
+  ];
+  PK.$('flopTbl').tBodies[0].innerHTML=fr.map(function(r){return '<tr><td>'+r[0]+'</td><td>'+r[1]+'</td><td class="r">'+(r[2]*100).toFixed(2)+'%</td><td class="small">'+r[3]+'</td></tr>';}).join('');
+  /* 纹理 */
+  var T=P.textures;
+  PK.$('texList').innerHTML=['<li>彩虹面（三种花色）'+pp(T.rainbow)+'，双色面'+pp(T.two_tone)+'，单色面（三张同花）'+pp(T.monotone)+'。</li>','<li>对子面'+pp(T.paired)+'，三条面'+pp(T.trips)+'，其余'+pp(T.unpaired)+'为三张不同点数。</li>','<li>三张都是 T 以上大牌的牌面'+pp(T.three_broadway)+'。</li>'].join('');
+  function pp(x){return ' <strong>'+(x*100).toFixed(1)+'%</strong>';}
+  var hc=P.high_card, keys='AKQJT98765432'.split('').filter(function(k){return hc[k];});
+  var W=420,H=200,m=34,bw=(W-m-10)/keys.length,mxv=Math.max.apply(null,keys.map(function(k){return hc[k];}));
+  var svg='';keys.forEach(function(k,i){var h=hc[k]/mxv*(H-50),x=m+i*bw;svg+='<rect x="'+(x+3)+'" y="'+(H-28-h)+'" width="'+(bw-6)+'" height="'+h+'" rx="3" fill="var(--blue)" opacity="'+(k==='A'?1:.72)+'"/><text x="'+(x+bw/2)+'" y="'+(H-12)+'" text-anchor="middle">'+k+'</text><text x="'+(x+bw/2)+'" y="'+(H-32-h)+'" text-anchor="middle" style="font-size:10.5px">'+(hc[k]*100).toFixed(1)+'</text>';});
+  var hs=PK.$('hiChart');hs.setAttribute('viewBox','0 0 '+W+' '+H);hs.classList.add('chart');hs.innerHTML=svg;
+  /* KK 遇 AA */
+  var kk=P.kk_vs_aa,kr='';for(var n=1;n<=8;n++){var v=kk[n];kr+='<tr'+(n===5?' class="hl"':'')+'><td>'+n+(n===5?'（六人桌）':n===8?'（九人桌）':'')+'</td><td class="r">'+(v*100).toFixed(2)+'%</td><td class="small">约 '+Math.round(1/v)+' 次里 1 次</td></tr>';}
+  PK.$('kkTbl').tBodies[0].innerHTML=kr;
+  /* 发牌 */
+  PK.$('dealBtn').addEventListener('click',function(){
+    var d=[];for(var i=0;i<52;i++)d.push(i);for(var j=0;j<9;j++){var r=j+Math.floor(Math.random()*(52-j));var t=d[j];d[j]=d[r];d[r]=t;}
+    var b=d.slice(4,9),a=[d[0],d[1]].concat(b),c=[d[2],d[3]].concat(b);
+    var va=PK.evalCards(a,7),vc=PK.evalCards(c,7);
+    function show(x){return x.map(function(y){return PK.cardHTML(PK.cardStr(y));}).join('');}
+    PK.$('dealOut').innerHTML='<p>玩家甲 '+show([d[0],d[1]])+'　玩家乙 '+show([d[2],d[3]])+'</p><p>公共牌 '+show(b)+'</p><p>甲：'+PK.CAT_NAMES[va>>20]+'；乙：'+PK.CAT_NAMES[vc>>20]+'。'+(va>vc?'<span class="ok">甲赢</span>':va<vc?'<span class="ok">乙赢</span>':'平分底池')+'</p>';
+  });
+})();
+</script>
+</body>
+</html>

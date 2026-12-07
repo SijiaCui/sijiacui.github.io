@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>策略克制关系 · 德州扑克理论</title>
+<meta name="description" content="扑克策略的克制循环、每种倾向被什么克制、玩家类型与调整矩阵、剥削与被反剥削的数学模型、低中级别的种群倾向。">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+<div class="shell">
+<nav class="side" id="side" aria-label="站点目录"></nav>
+<div>
+<header class="topbar"></header>
+<main><div class="page">
+
+<p class="kicker"><span class="cl">♣︎</span>实战与剥削</p>
+<h1>策略克制关系</h1>
+<p class="lede">扑克里没有“最强的打法”，只有针对某种打法的最佳应对。任何偏离均衡的倾向都有一个克制它的反应，而这个反应本身又会被另一个反应克制。均衡就是这个循环的不动点。</p>
+<ul class="toc"><li><a href="#cycles">三个克制循环</a></li><li><a href="#cards">倾向与克制速查</a></li><li><a href="#matrix">类型 × 调整矩阵</a></li><li><a href="#tradeoff">剥削与被剥削</a></li><li><a href="#pool">种群倾向</a></li><li><a href="#rules">剥削的纪律</a></li></ul>
+
+<h2 id="cycles">三个克制循环</h2>
+<p class="prose">每个箭头读作“前者会被后者克制”。沿着箭头走一圈，又回到起点：这就是为什么双方都在调整时，策略会向均衡频率收敛。</p>
+<div class="cols">
+<figure class="fig" style="margin:0"><svg id="cyc1" class="cgraph" role="img" aria-label="翻牌持续下注循环"></svg><figcaption class="cap">翻牌持续下注循环</figcaption></figure>
+<figure class="fig" style="margin:0"><svg id="cyc2" class="cgraph" role="img" aria-label="翻前 3bet 循环"></svg><figcaption class="cap">翻前 3bet 循环</figcaption></figure>
+<figure class="fig" style="margin:0"><svg id="cyc3" class="cgraph" role="img" aria-label="河牌诈唬与抓诈循环"></svg><figcaption class="cap">河牌诈唬与抓诈循环</figcaption></figure>
+</div>
+<div class="note prose"><p>循环里的每一步都是“对上一步的最佳应对”，但每一步也都留下了下一步可以利用的漏洞。均衡频率（例如河牌下注 1 倍底池时诈唬占 1/3）恰好让下一步失去动机，所以循环停住。</p></div>
+
+<h2 id="cards">倾向与克制速查</h2>
+<div class="ctrl"><div id="streetSeg"></div></div>
+<div class="card-list" id="cards"></div>
+<p class="src prose">红色为“这样做的人会被什么惩罚”，绿色为“惩罚他时要注意的反制”。综合 PokerStrategy、DeucesCracked、GTO Wizard 公开文章与本站翻前翻后数据整理。</p>
+
+<h2 id="matrix">玩家类型 × 调整矩阵</h2>
+<div class="tblwrap"><table class="tbl" id="mx"></table></div>
+<div class="note green prose"><p><strong>紧弱的人和跟注站，调整方向竟然一样：多下注。</strong>两者的共同点是被动：一个弃得太多，一个跟得太多，但都很少反击。PokerStrategy 的 Barry Carter 在用求解器“节点锁定”研究弱玩家时总结了这一点。对跟注站的节点锁定还显示，LJ 的下注频率从 52% 升到 56%，其中诈唬减少、价值下注增加，而不是老派建议的“少下注、但下更大”。</p></div>
+
+<h2 id="tradeoff">剥削与被剥削：一个可以动手的模型</h2>
+<div class="prose">
+<p>回到河牌极化模型：底池 1，对手用全部坚果下注 s 倍底池，再加上一部分空气诈唬；你拿抓诈牌，决定跟注频率。拖动“你的跟注频率”，看三种对手下你的收益：</p>
+<ul>
+<li><strong>均衡对手</strong>：诈唬比例恰好是 s/(1+2s)，你跟多跟少收益都一样，你的偏离不受惩罚，也不会获利。</li>
+<li><strong>诈唬过多 / 过少的对手</strong>：你的收益随跟注频率直线上升或下降，最佳应对是全跟或全弃。</li>
+<li><strong>最坏情况</strong>：对手看穿你的频率并做出最佳应对。只有按 MDF 跟注时最坏情况最好；偏离越多，最坏情况越差。这就是剥削的代价。</li>
+</ul>
+</div>
+<div class="fig">
+<div class="grid2">
+<label class="field">下注尺寸 s：<b id="xS"></b><input id="xSr" type="range" min="0.25" max="2" step="0.05" value="1"></label>
+<label class="field">对手坚果占比 v：<b id="xV"></b><input id="xVr" type="range" min="0.15" max="0.6" step="0.01" value="0.4"></label>
+<label class="field">对手实际诈唬占比：<b id="xB"></b><input id="xBr" type="range" min="0" max="0.6" step="0.01" value="0.45"></label>
+<label class="field">你的跟注频率：<b id="xC"></b><input id="xCr" type="range" min="0" max="1" step="0.01" value="0.8"></label>
+</div>
+<svg id="xChart" role="img" aria-label="你的期望值随跟注频率变化"></svg>
+<div class="legend"><span><i style="background:var(--blue)"></i>面对你设定的对手</span><span><i style="background:var(--muted)"></i>面对均衡对手</span><span><i style="background:var(--red)"></i>最坏情况（对手针对你）</span></div>
+<div id="xOut" class="out" style="margin-top:10px"></div>
+<p class="cap">收益为跟注方在这个河牌节点上分到的底池份额（底池＝1）。均衡时跟注方收益不依赖跟注频率；最坏情况曲线在跟注频率＝1/(1+s) 时最高。</p>
+</div>
+
+<h2 id="pool">种群倾向：低中级别的常见偏差</h2>
+<div class="prose">
+<p>没有对手的个人数据时，可以先假设他符合所在级别的平均偏差。DeucesCracked 总结的五个最稳定的种群漏洞：</p>
+</div>
+<div class="tblwrap"><table class="tbl">
+<thead><tr><th>倾向</th><th>表现</th><th>克制方法</th></tr></thead>
+<tbody>
+<tr><td><b>河牌诈唬不足</b></td><td>没有前面街攻击的人突然在河牌下大注，几乎总是价值</td><td>面对大注多弃抓诈牌；例外：过牌下来的底池里，河牌小注往往诈唬过多，可以跟</td></tr>
+<tr><td><b>转牌弃牌过多</b></td><td>翻牌跟注后，转牌面对第二枪弃得太多</td><td>在改变范围优势的转牌（高张、完成同花、公共牌成对）上多开第二枪</td></tr>
+<tr><td><b>大盲防守不足</b></td><td>面对后位偷盲弃得太多</td><td>从 CO、BTN 开得更宽；被防守时用便宜的方式放弃</td></tr>
+<tr><td><b>过牌加注太偏价值</b></td><td>常客的翻牌过牌加注范围窄、几乎全是强牌</td><td>面对过牌加注比理论更多地弃掉勉强的顶对</td></tr>
+<tr><td><b>尺寸暴露牌力</b></td><td>小持续下注代表宽而弱的范围，大注代表偏价值的两极范围</td><td>对小注更多加注和漂浮跟注，对大注收紧</td></tr>
+</tbody></table></div>
+<div class="prose">
+<p>级别差异：微级别的主要错误是翻前跟注太多、拿第二对不肯弃；小级别最典型的是面对攻击弃牌过多；中级别玩家更称职，但仍然河牌诈唬不足、在多人底池里尺寸失当。GTO Wizard 的文章还点出低级别常见的几个漏洞：在干燥牌面慢打强牌（给中等牌的压力不够）、对手范围被封顶时下注不够大、3bet 范围太紧、无位置面对 3bet 时继续得太被动。</p>
+<p class="src">来源：DeucesCracked《Poker Population Tendencies》；PokerNews 转载的 GTO Wizard 文章《3 Mistakes Low-Stakes Players Make》《How to Exploit Non-GTO Players》。</p>
+</div>
+
+<h2 id="rules">剥削的纪律</h2>
+<ol class="path prose">
+<li><strong>从均衡出发。</strong>先知道均衡频率是多少，才知道对手偏了多少。没有基准的“读牌”多半是噪音。</li>
+<li><strong>只在有证据的地方偏离。</strong>证据来自足够的样本、摊牌或可靠的种群数据。样本量怎么算见<a href="players.html#sample">玩家类型</a>。</li>
+<li><strong>偏离幅度跟证据强度成比例。</strong>弱证据就小幅调整；全跟、全弃这种极端最佳应对只留给非常确定的情况。</li>
+<li><strong>先剥削被动的错误。</strong>跟太多、弃太多的人很少反击，针对他们的调整几乎没有风险；针对会调整的强对手，每一次偏离都要准备被反制。</li>
+<li><strong>留意对手的调整。</strong>你开始频繁 3bet 他之后，他可能开始 4bet 诈唬：回到循环图，看看下一步是什么。</li>
+</ol>
+
+</div></main>
+</div>
+</div>
+<script src="assets/js/core.js"></script>
+<script src="assets/js/ui.js"></script>
+<script>
+(function(){
+  var $=PK.$;
+  /* ---------- 循环图 ---------- */
+  function cycle(svg,nodes){
+    var W=360,H=330,cx=W/2,cy=H/2+6,R=118,n=nodes.length,s='<defs><marker id="ah'+svg+'" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--red)"/></marker></defs>';
+    var pos=nodes.map(function(t,i){var a=-Math.PI/2+i*2*Math.PI/n;return [cx+R*Math.cos(a),cy+R*Math.sin(a)];});
+    for(var i=0;i<n;i++){var a=pos[i],b=pos[(i+1)%n],dx=b[0]-a[0],dy=b[1]-a[1],L=Math.sqrt(dx*dx+dy*dy),ux=dx/L,uy=dy/L,o=46;
+      var mx=(a[0]+b[0])/2-uy*22,my=(a[1]+b[1])/2+ux*22;
+      s+='<path class="cedge on" marker-end="url(#ah'+svg+')" d="M'+(a[0]+ux*o)+' '+(a[1]+uy*o)+' Q'+mx+' '+my+' '+(b[0]-ux*o)+' '+(b[1]-uy*o)+'"/>';}
+    nodes.forEach(function(t,i){var p=pos[i],lines=t.split('|'),w=124,h=16*lines.length+14;
+      s+='<g class="cnode"><rect x="'+(p[0]-w/2)+'" y="'+(p[1]-h/2)+'" width="'+w+'" height="'+h+'" rx="8"/>'+lines.map(function(l,k){return '<text x="'+p[0]+'" y="'+(p[1]-h/2+19+k*16)+'" text-anchor="middle">'+l+'</text>';}).join('')+'</g>';});
+    var el=$(svg);el.setAttribute('viewBox','0 0 '+W+' '+H);el.innerHTML=s;}
+  cycle('cyc1',['加注者|高频小注持续下注','防守方|大量过牌加注','加注者|减少下注、|用强牌接加注','防守方|多跟注、|少加注']);
+  cycle('cyc2',['后位|大量 3bet 诈唬','开池者|增加 4bet 诈唬','3bet 者|放宽 5bet 全下','开池者|4bet 只用价值']);
+  cycle('cyc3',['下注方|河牌诈唬过多','跟注方|放宽抓诈','下注方|几乎不诈唬','跟注方|面对大注|大量弃牌']);
+
+  /* ---------- 倾向卡片 ---------- */
+  var CARDS=[
+    ['pre','开池太宽（尤其前位）','翻前','用宽于均衡的范围从 UTG、HJ 开池。','<b>被克制</b>：身后玩家更多 3bet，有位置时多跟注打他的弱牌。','<i>反制</i>：他会收紧，或在被 3bet 时更多 4bet。'],
+    ['pre','偷盲太多','翻前','BTN、SB 首个入池时加注过于频繁。','<b>被克制</b>：盲注位用更宽的范围 3bet 反偷，尤其是同花 A、同花连张这类可诈唬牌。','<i>反制</i>：偷盲者开始对 3bet 更多 4bet 或跟注。'],
+    ['pre','大盲防守太紧','翻前','面对后位开池弃牌过多。','<b>被克制</b>：从 CO、BTN 用任意两张的倾向偷盲，弃牌直接赢 1.5bb。','<i>反制</i>：他开始放宽防守，你的弱开池在翻后变成负 EV。'],
+    ['pre','3bet 太多','翻前','用很多诈唬牌 3bet。','<b>被克制</b>：4bet 诈唬（带 A 阻断牌最好），有位置时用中等牌跟注。','<i>反制</i>：3bet 者放宽 5bet 全下或跟注 4bet 的范围。'],
+    ['pre','面对 3bet 弃牌太多','翻前','开池后被 3bet，弃牌远超 60%–70% 的均衡水平。','<b>被克制</b>：对他增加 3bet 诈唬，尤其在你有位置时。','<i>反制</i>：他开始 4bet 诈唬或冷跟。'],
+    ['pre','4bet 诈唬太多','翻前','4bet 范围里诈唬比例过高。','<b>被克制</b>：用更宽的价值范围 5bet 全下（例如 JJ、AQs）。','<i>反制</i>：4bet 回到纯价值，你的宽 5bet 就会撞上 KK+。'],
+    ['pre','平跟入池（limp）太多','翻前','前位或中位平跟进入底池。','<b>被克制</b>：用较宽的范围隔离加注（iso-raise），争取单挑和位置。','<i>反制</i>：平跟者开始用强牌平跟再加注（limp-raise）。'],
+    ['flop','持续下注太多','翻牌','无论牌面都高频下注。','<b>被克制</b>：在对防守方有利的牌面（低连张、对子面）多过牌加注，有位置时漂浮跟注。','<i>反制</i>：他开始在这些牌面过牌，用强牌接你的加注。'],
+    ['flop','持续下注太少','翻牌','经常放弃翻牌主动权。','<b>被克制</b>：他过牌后，防守方在转牌主动下注（探测下注），有位置时直接下注拿池。','<i>反制</i>：他在翻牌用强牌过牌陷阱，然后加注你的探测下注。'],
+    ['flop','过牌加注太偏价值','翻牌','只用暗三条、两对过牌加注。','<b>被克制</b>：面对他的加注更多弃掉勉强的顶对；他过牌跟注时范围被封顶，后面街加大压力。','<i>反制</i>：他加入听牌作为加注诈唬。'],
+    ['flop','过牌加注太多','翻牌','用大量空气过牌加注。','<b>被克制</b>：对他减少小注诈唬，强牌下注引诱加注，面对加注更宽地跟注甚至再加注。','<i>反制</i>：他回到更偏价值的加注范围。'],
+    ['flop','领打范围太弱','翻牌','在翻牌主动下注的大多是中等牌或听牌。','<b>被克制</b>：对领打加注，他的范围接不住压力。','<i>反制</i>：他开始用坚果领打并跟注你的加注。'],
+    ['turn','转牌放弃太多','转牌','翻牌跟注后，转牌面对第二枪弃牌过多。','<b>被克制</b>：在好的转牌上加大第二枪频率，用后门听牌和阻断牌诈唬。','<i>反制</i>：他用更多中等牌跟注转牌，或在转牌过牌加注。'],
+    ['turn','慢打太多','转牌','强牌经常过牌跟注，直到河牌才加速。','<b>被克制</b>：他在前面街跟注时不要轻易诈唬第三枪；他过牌时多拿免费牌。','<i>反制</i>：他回到正常下注，你错过价值。'],
+    ['river','河牌诈唬太多','河牌','大注里诈唬比例超过 s/(1+2s)。','<b>被克制</b>：放宽抓诈，用阻断对方价值牌的中等牌跟注。','<i>反制</i>：他停止诈唬，你的抓诈全部亏钱。'],
+    ['river','河牌诈唬太少','河牌','大注几乎都是价值，这是低中级别最普遍的偏差。','<b>被克制</b>：面对大注多弃牌，只用接近坚果的牌跟注；同时自己多价值下注。','<i>反制</i>：他发现你弃得多，开始诈唬。'],
+    ['river','阻挡下注太弱','河牌','无位置的小注大多是中等牌。','<b>被克制</b>：对小注加注诈唬，逼他弃掉中等牌。','<i>反制</i>：他用强牌阻挡下注再全下，或面对加注更多跟注。'],
+    ['all','跟注过多（跟注站）','全局','不愿弃牌，很少加注。','<b>被克制</b>：停止诈唬，用中等牌价值下注，强牌下大注。','<i>反制</i>：几乎没有，跟注站很少调整。'],
+    ['all','弃牌过多（紧弱）','全局','面对下注和加注经常弃牌。','<b>被克制</b>：高频小注诈唬，偷盲、持续下注都加码。','<i>反制</i>：他偶尔会突然跟注或加注，但少有系统调整。'],
+    ['all','下注尺寸暴露牌力','全局','大牌下大注、弱牌下小注，或者反过来。','<b>被克制</b>：按尺寸分别应对：小注时加注、漂浮，大注时收紧。','<i>反制</i>：他统一尺寸，或开始反向利用这个印象。'],
+    ['all','对每手牌都想“读”出具体牌','全局','放弃范围思维，按单个猜测行动。','<b>被克制</b>：均衡化的混合策略让他的猜测经常错。','<i>反制</i>：对你可预测的线路，他的猜测反而会对。']
+  ];
+  var street='all2';
+  function drawCards(){$('cards').innerHTML=CARDS.filter(function(c){return street==='all2'||c[0]===street;}).map(function(c){return '<div class="strat"><h4>'+c[1]+'</h4><p><span class="chips" style="display:inline-flex;vertical-align:1px"><span>'+c[2]+'</span></span> '+c[3]+'</p><div class="vs">'+c[4]+'<br>'+c[5]+'</div></div>';}).join('');}
+  PK.seg($('streetSeg'),[['all2','全部'],['pre','翻前'],['flop','翻牌'],['turn','转牌'],['river','河牌'],['all','全局']],street,function(v){street=v;drawCards();});drawCards();
+
+  /* ---------- 类型矩阵 ---------- */
+  var COLS=['翻前','持续下注与诈唬','价值下注','面对他的下注 / 加注'];
+  var ROWS=[
+    ['紧弱 / Nit',['持续偷他的盲注；他开池时只用强牌 3bet','高频小注，他过牌就抢','只用强牌，他跟注时多半有牌','果断弃掉一对类的牌']],
+    ['紧被动 / Rock',['隔离他的平跟','可以诈唬，但他的加注要尊重','中等牌价值下注收益一般','他加注几乎总是坚果']],
+    ['紧凶 / TAG',['接近均衡','在他持续下注偏高的牌面过牌加注','均衡价值线','均衡防守']],
+    ['松凶 / LAG',['放宽对他 3bet 的 4bet 与跟注','少诈唬，他会反击','让他替你下注，过牌陷阱更多','用更宽的中等牌抓诈']],
+    ['跟注站',['用更强的牌隔离，扩大价值范围','几乎不诈唬','第二对、弱顶对也价值下注，强牌下大注','他加注时相信他']],
+    ['疯子 / Maniac',['收紧入池，但放宽跟注与 4bet 价值','几乎不诈唬','过牌让他下注，跟注到摊牌','大幅放宽跟注范围']],
+    ['鲸鱼',['优先进入他参与的底池并争取位置','少用需要他“理解”的诈唬','以价值为主，尺寸可加大','按他的具体倾向处理']]
+  ];
+  $('mx').innerHTML='<thead><tr><th>对手</th>'+COLS.map(function(c){return '<th>'+c+'</th>';}).join('')+'</tr></thead><tbody>'+ROWS.map(function(r){return '<tr><td><b>'+r[0]+'</b></td>'+r[1].map(function(x){return '<td class="small">'+x+'</td>';}).join('')+'</tr>';}).join('')+'</tbody>';
+
+  /* ---------- 剥削模型 ---------- */
+  function model(){
+    var s=+$('xSr').value,v=+$('xVr').value,bTrue=+$('xBr').value,c=+$('xCr').value,bmax=1-v;
+    $('xBr').max=Math.min(0.6,bmax).toFixed(2);if(bTrue>bmax){bTrue=bmax;$('xBr').value=bTrue;}
+    var bs=s/(1+2*s),cs=1/(1+s);
+    $('xS').textContent=s.toFixed(2)+'×';$('xV').textContent=(v*100).toFixed(0)+'%';$('xB').textContent=(bTrue*100).toFixed(0)+'%（均衡 '+(bs*100).toFixed(1)+'%）';$('xC').textContent=(c*100).toFixed(0)+'%（MDF '+(cs*100).toFixed(1)+'%）';
+    function bet(b,cc){var M=v/(1-b);return v*(cc*(1+s)+(1-cc))+M*b*((1-cc)-cc*s);}
+    function worst(cc){return 1-(v*(cc*(1+s)+(1-cc))+Math.max(0,(1-v)*((1-cc)-cc*s)));}
+    var feasible=bs<=bmax;
+    var p1=[],p2=[],p3=[];for(var x=0;x<=1.0001;x+=0.01){p1.push([x*100,1-bet(bTrue,x)]);if(feasible)p2.push([x*100,1-bet(bs,x)]);p3.push([x*100,worst(x)]);}
+    var ys=p1.concat(p2,p3).map(function(p){return p[1];}),ymin=Math.min.apply(null,ys),ymax=Math.max.apply(null,ys),yt=[];for(var t=Math.ceil(ymin*10)/10;t<=ymax+1e-9;t+=0.1)yt.push(+t.toFixed(1));
+    PK.lineChart($('xChart'),{w:660,h:290,xmin:0,xmax:100,ymin:ymin-0.02,ymax:ymax+0.02,xticks:[0,20,40,60,80,100],yticks:yt,fx:function(t){return t+'%';},xlab:'你的跟注频率',ylab:'你的收益（底池份额）',
+      series:[{pts:p3,cls:'l2'}].concat(feasible?[{pts:p2,cls:'l1 lthin'}]:[]).concat([{pts:p1,cls:'l1'}]),vlines:[{x:cs*100,label:'MDF'}],marks:[{x:c*100,y:1-bet(bTrue,c)}]});
+    var callEV=bTrue*(1+s)-(1-bTrue)*s,br=callEV>1e-9?'全跟':callEV<-1e-9?'全弃':'跟或弃都一样';
+    var gain=(1-bet(bTrue,c))-(feasible?(1-bet(bs,c)):0),wc=worst(c),wmax=worst(cs);
+    $('xOut').innerHTML='面对这个对手，最佳应对是<b>'+br+'</b>（每次跟注的期望 '+(callEV>=0?'+':'')+callEV.toFixed(3)+' 倍底池）。'+(Math.abs(c-cs)<=0.02?'你正按 MDF 跟注：收益 '+(1-bet(bTrue,c)).toFixed(3)+'，而且对手无论怎么调整，都不能让你低于 '+wmax.toFixed(3)+'。':'按你当前的跟注频率，面对这个对手收益 '+(1-bet(bTrue,c)).toFixed(3)+'（均衡对手下为 '+(feasible?(1-bet(bs,c)).toFixed(3):'—')+'）；但如果对手看穿并针对你，收益会降到 '+wc.toFixed(3)+'，比按 MDF 跟注时的最坏情况 '+wmax.toFixed(3)+' 少 '+(wmax-wc).toFixed(3)+'。');
+  }
+  ['xSr','xVr','xBr','xCr'].forEach(function(id){$(id).addEventListener('input',model);});model();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,242 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>翻前策略 · 德州扑克理论</title>
+<meta name="description" content="六人桌 100bb 翻前 GTO：各位置开池范围、面对开池的 3bet/跟注/弃牌、面对 3bet 的 4bet 与跟注频率、尺寸与抽水的影响，附练习模式。">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+<div class="shell">
+<nav class="side" id="side" aria-label="站点目录"></nav>
+<div>
+<header class="topbar"></header>
+<main><div class="page">
+
+<p class="kicker"><span class="ht">♥︎</span>GTO 策略</p>
+<h1>翻前策略</h1>
+<p class="lede">翻前只有 169 类起手牌、有限几种局面，是最容易“背下来”的部分，也是长期赢率的地基。本页范围按六人桌、100bb 有效筹码整理。</p>
+<ul class="toc"><li><a href="#rfi">开池范围</a></li><li><a href="#vsrfi">面对开池</a></li><li><a href="#vs3">面对 3bet</a></li><li><a href="#size">尺寸</a></li><li><a href="#adjust">什么会改变范围</a></li><li><a href="#quiz">练习</a></li></ul>
+<div class="note warn prose"><p>开池与 3bet 范围读取自训练软件截图（原始数据由站长提供），频率四舍五入到 5%。截图未注明抽水与加注尺寸；BB 面对 BTN 开池只防守约 32%，明显偏紧，推测设置中包含抽水。不同设置会让边缘牌有出入，核心结构不变。</p></div>
+
+<h2 id="rfi">开池范围</h2>
+<p class="prose">前面所有人都弃牌时，你是第一个主动入池的人。越靠后，身后要过的人越少、翻牌后越可能有位置，范围越宽。</p>
+<div class="fig wide">
+<div class="seats" id="rfiSeats"></div>
+<div class="split">
+<div>
+<div id="rfiSum" class="small" style="margin-bottom:8px"></div>
+<div id="rfiGrid"></div>
+<div class="legend"><span><i style="background:var(--red)"></i>加注</span><span><i style="background:var(--felt)"></i>平跟（limp）</span><span><i style="background:var(--fold)"></i>弃牌</span></div>
+<label class="ctrl" style="margin-top:10px"><input type="checkbox" id="rfiNew"> <span id="rfiNewLab">只高亮比上一个位置新增的牌</span></label>
+</div>
+<div>
+<div class="handpanel" id="rfiHand"></div>
+<div id="rfiNote" style="margin-top:14px"></div>
+</div>
+</div>
+</div>
+<div class="prose">
+<h3>读懂开池范围</h3>
+<ul>
+<li><strong>EP 线性、LP 加宽</strong>：UTG 和 HJ 只用最强的一批牌，几乎是从上往下切一刀；CO 加入所有对子、更多同花连张和杂色大牌；BTN 能开接近四成。</li>
+<li><strong>同花 A 全开</strong>：A2s–A5s 在所有位置都开，原因是能做成坚果同花和轮子顺，并且在面对 3bet 时是很好的 4bet 诈唬牌（阻断 AA、AK）。</li>
+<li><strong>SB 的平跟</strong>：只剩大盲一个对手，SB 已经投了半个大盲，用大量中等牌平跟进入便宜的底池；最强和一部分最弱（用作诈唬）的牌加注。这是含抽水求解中的典型结构。不想记混合频率，可以简化为“加注或弃牌”，求解器研究显示 EV 损失不大。</li>
+</ul>
+</div>
+
+<h2 id="vsrfi">面对开池：3bet、跟注还是弃牌</h2>
+<p class="prose">有人加注开池、中间的人都弃牌，轮到你。先选谁开池，再选你的位置。</p>
+<div class="fig wide">
+<div class="ctrl"><span class="small">开池者</span><div id="vsOpener"></div></div>
+<div class="seats" id="vsSeats"></div>
+<div class="split">
+<div>
+<div id="vsSum" class="small" style="margin-bottom:8px"></div>
+<div id="vsGrid"></div>
+<div class="legend"><span><i style="background:var(--red)"></i>3bet</span><span><i style="background:var(--felt)"></i>跟注</span><span><i style="background:var(--fold)"></i>弃牌</span></div>
+</div>
+<div>
+<div class="handpanel" id="vsHand"></div>
+<div id="vsNote" style="margin-top:14px"></div>
+</div>
+</div>
+<h4 style="margin-top:18px">全部 15 种情形</h4>
+<p class="small">每格上为 3bet%，下为跟注%（占全部 1326 种组合）。点击格子跳转。</p>
+<div class="tblwrap"><table class="tbl" id="vsOverview"></table></div>
+</div>
+<div class="prose">
+<h3>规律</h3>
+<ul>
+<li><strong>开池越靠后，你玩得越多。</strong>面对 UTG，除大盲外只继续约 7% 到 10% 的牌（大盲约 20%）；面对 BTN 开池，大盲继续约 32%；面对 SB 开池，大盲继续约 62%。</li>
+<li><strong>3bet 范围两极化。</strong>一端是 QQ+、AK 这样的价值牌，另一端是 A5s–A2s、同花连张这类诈唬牌：被跟注仍有坚果潜力，又阻断对手的强牌。中等强度的牌（TT–77、AQs、KQs）在有位置时更多跟注。</li>
+<li><strong>跟注看位置。</strong>BTN 翻牌后永远最后行动，是最适合平跟的位置；SB 无位置且大盲还在身后，几乎只 3bet 或弃牌；BB 已投入 1bb 并最后行动，跟注最多。</li>
+<li><strong>面对较早位置的开池，跟注比 3bet 更多。</strong>GTO Wizard 的分析显示，BTN 面对 CO 开池时约 3bet 12%、只跟注 5%；面对 UTG 开池时反过来，跟注 8.2% 多于 3bet 7.5%，因为强范围更常 4bet、更少弃牌。</li>
+</ul>
+</div>
+
+<h2 id="vs3">面对 3bet</h2>
+<div class="prose">
+<p>你开池后被 3bet，要决定 4bet、跟注还是弃牌。站内截图数据没有覆盖这部分，下表汇总两套公开求解结果（都是 6 人桌 100bb 含抽水），只列总频率：</p>
+</div>
+<div class="tblwrap"><table class="tbl">
+<thead><tr><th>你开池</th><th>3bet 来自（尺寸）</th><th class="r">弃牌</th><th class="r">跟注</th><th class="r">4bet</th><th>来源</th></tr></thead>
+<tbody>
+<tr><td>UTG</td><td>BTN（7bb）</td><td class="r">60.6%</td><td class="r">18.6%</td><td class="r">20.7%</td><td class="small">ART/GTO</td></tr>
+<tr><td>UTG</td><td>SB</td><td class="r">60.5%</td><td class="r">26.2%</td><td class="r">13.4%</td><td class="small">ART/GTO</td></tr>
+<tr><td>UTG</td><td>BB</td><td class="r">60.4%</td><td class="r">30.6%</td><td class="r">9.0%</td><td class="small">ART/GTO</td></tr>
+<tr><td>CO</td><td>BTN（7bb）</td><td class="r">65.0%</td><td class="r">16.1%</td><td class="r">18.9%</td><td class="small">ART/GTO</td></tr>
+<tr><td>CO</td><td>BB</td><td class="r">60.9%</td><td class="r">30.8%</td><td class="r">8.2%</td><td class="small">ART/GTO</td></tr>
+<tr><td>BTN</td><td>BB（9.5bb）</td><td class="r">61.5%</td><td class="r">29.3%</td><td class="r">9.2%</td><td class="small">ART/GTO</td></tr>
+<tr><td>CO</td><td>BTN（7.5bb）</td><td class="r">64.0%</td><td class="r">16.9%</td><td class="r">19.2%</td><td class="small">gtopreflop</td></tr>
+<tr><td>CO</td><td>BB（12bb）</td><td class="r">68.0%</td><td class="r">22.4%</td><td class="r">9.6%</td><td class="small">gtopreflop</td></tr>
+<tr><td>UTG</td><td>SB（12bb）</td><td class="r">71.4%</td><td class="r">14.1%</td><td class="r">14.5%</td><td class="small">gtopreflop</td></tr>
+</tbody></table></div>
+<p class="src prose">频率为占开池范围的比例。ART/GTO：artgto.com 免费范围，GGPoker 抽水 5%、封顶 3bb；gtopreflop：gtopreflop.com《4-Bet Ranges》，含抽水。完整的逐手牌图表请到原站查看。</p>
+<div class="prose">
+<h3>三条结论</h3>
+<ul>
+<li><strong>大约弃掉开池范围的六成。</strong>不论位置，GTO 面对 3bet 的弃牌率都在 60% 到 70% 之间。弃得远少于这个数，你的开池范围太宽或 3bet 防守太松；远多于这个数，对手可以用任意两张牌 3bet 你。</li>
+<li><strong>被身后有位置的玩家 3bet，4bet 多；被盲注 3bet，跟注多。</strong>面对 BTN 的 3bet，你翻牌后无位置，跟注难以实现权益，所以 4bet 约 19% 到 21%；面对盲注的 3bet，你翻牌后有位置，跟注升到约 30%，4bet 降到 9% 左右。</li>
+<li><strong>强牌也会跟注。</strong>UTG 开池遇到 BTN 3bet，QQ 有约 85% 的时间只跟注，因为 UTG 的开池会让对方的继续范围很紧，QQ 打大底池并不划算；把 JJ 放在全部 15 种情形里平均，约 38% 4bet、61% 跟注。</li>
+</ul>
+<p class="src">来源：gtopreflop.com（QQ 数据）；artgto.com《How to play pocket jacks》（JJ 平均数据）。</p>
+</div>
+
+<h2 id="size">尺寸</h2>
+<div class="tblwrap"><table class="tbl">
+<thead><tr><th>动作</th><th>常见尺寸（100bb 线上）</th><th>理由</th></tr></thead>
+<tbody>
+<tr><td>开池</td><td>2–2.5bb；SB 加注常用 3–3.5bb</td><td>后面位置的人越多、越容易被跟注，越倾向小尺寸；SB 无位置，用大尺寸减少 BB 的跟注赔率。</td></tr>
+<tr><td>3bet 有位置</td><td>约开池的 3 倍（7–7.5bb）</td><td>开池者无位置，小尺寸已经足够让他难受。</td></tr>
+<tr><td>3bet 无位置</td><td>约开池的 4 倍（9–12bb）</td><td>开池者有位置，会更好地实现权益，需要更大的尺寸压缩他的跟注范围。</td></tr>
+<tr><td>4bet</td><td>有位置约 3bet 的 2.2–2.5 倍，无位置约 2.5–3 倍</td><td>100bb 时 4bet 到 20–25bb 左右，留出“5bet 全下”的空间。</td></tr>
+</tbody></table></div>
+<p class="src prose">综合 Upswing、Implementable GTO Charts、Preflop Wizard 等公开资料；前文 ART/GTO 解中的实际尺寸：BTN 3bet 到 7bb，BB 对 BTN 3bet 到 9.5bb，4bet 到 20–23bb。</p>
+
+<h2 id="adjust">什么会改变范围</h2>
+<div class="prose">
+<ul>
+<li><strong>抽水</strong>：抽水让小底池变得更不值得争夺。含抽水时 BB 防守明显收紧，SB 面对加注几乎不平跟。Jonathan Little 给出的一个对比：CO 开池 2.75bb、无前注有抽水时，BB 只能防守约 29% 的牌；换成前注 1bb、无抽水的锦标赛，同样的局面能防守约 76%。</li>
+<li><strong>开池尺寸</strong>：对手开得越大，你的赔率越差、范围越紧。GTO Wizard 的多人翻前求解（锦标赛设定）显示，100bb 时 BTN 面对 UTG 的 3 倍开池会弃掉 82.7% 的牌，面对 2.1 倍开池只弃 75.2%。</li>
+<li><strong>筹码深度</strong>：筹码越浅，平跟越少，3bet 越接近“全下或弃牌”。25bb 左右时几乎没有平跟 3bet 的空间（见<a href="mtt.html">锦标赛</a>）。</li>
+<li><strong>对手</strong>：如果 BB 防守太少，BTN 和 CO 可以开得更宽；如果对手面对 3bet 弃牌太多，3bet 诈唬可以增加。具体方法见<a href="counters.html">策略克制</a>。</li>
+</ul>
+</div>
+
+<h2 id="quiz">练习</h2>
+<div class="fig">
+<div class="ctrl"><div id="qMode"></div><label><input type="checkbox" id="qAll" checked> 随机所有位置</label></div>
+<div class="quiz">
+<div class="small" id="qPos" style="font-weight:600;font-size:15px"></div>
+<div id="qCards" style="margin:12px 0 4px"></div>
+<div class="acts"><button class="a-r" data-a="0" type="button" id="qA0">加注</button><button class="a-c" data-a="1" type="button" id="qA1">跟注</button><button class="a-f" data-a="2" type="button">弃牌</button></div>
+<div class="fb" id="qFb" aria-live="polite"></div>
+<button class="btn" id="qNext" type="button">下一手</button>
+<div class="small" id="qScore" style="margin-top:8px"></div>
+</div>
+<p class="cap">混合策略的牌，选择频率在 25% 以上的任一动作都算对。题目只从“至少在一个位置会玩”的牌里抽取，避免大量明显的弃牌题。</p>
+</div>
+
+</div></main>
+</div>
+</div>
+<script src="assets/js/core.js"></script>
+<script src="assets/js/ui.js"></script>
+<script src="assets/js/data/ranges.js"></script>
+<script>
+(function(){
+  var $=PK.$, RFI=PKD.RFI, VS=PKD.VSRFI;
+  var POS=['UTG','HJ','CO','BTN','SB'], ORDER=['UTG','HJ','CO','BTN','SB','BB'];
+  function combos(h){return PK.classCombos(h);}
+  function pctOf(map,k){var t=0;for(var h in map)t+=map[h][k]/100*combos(h);return t/1326*100;}
+  function txt(r,c,lr,lc){var a=[];if(r)a.push(lr+' '+r+'%');if(c)a.push(lc+' '+c+'%');if(r+c<100)a.push('弃牌 '+(100-r-c)+'%');return a.join('，');}
+  function bar(r,c){return PK.mixBar([[r,'var(--red)'],[c,'var(--felt)']]);}
+  function kind(h){return h.length===2?'对子':h[2]==='s'?'同花':'杂色';}
+
+  /* ---------- 开池 ---------- */
+  var rpos='CO', rsel='A5s';
+  var NOTE={
+    UTG:'后面还有 5 个人未行动，翻牌后多半无位置。只开最强的一批牌，不平跟。',
+    HJ:'少一个对手，在 UTG 基础上补进 44、Q9s、KTo、QJo 等少量边缘牌。',
+    CO:'身后只剩按钮和两个盲注。所有对子、大部分同花 K、同花连张都可以开，杂色大牌也放宽到 QTo、JTo、A9o。',
+    BTN:'翻牌后永远最后行动，只需闯过两个盲注，开约四成的牌：所有同花 K、大部分同花 Q、杂色 A 到 A4o。',
+    SB:'只剩 BB 一个对手、入池便宜，所以出现大量平跟。最弱的杂色牌仍然弃掉，因为翻牌后永远先行动。'
+  };
+  var rg=PK.grid($('rfiGrid'),{sel:rsel,get:function(h){var v=RFI[rpos][h]||[0,0];return [v[0],v[1],0];},dim:function(h){return $('rfiNew').checked&&!isNew(h);},onSelect:function(h){rsel=h;rhand();},aria:'开池范围'});
+  function isNew(h){var i=POS.indexOf(rpos);if(i<1||i>3)return false;var a=RFI[rpos][h]||[0,0],b=RFI[POS[i-1]][h]||[0,0];return (a[0]+a[1])-(b[0]+b[1])>=30;}
+  function rseats(){$('rfiSeats').innerHTML=POS.map(function(p){var t=pctOf(RFI[p],0)+pctOf(RFI[p],1);return '<button type="button" class="seat" data-p="'+p+'" aria-pressed="'+(p===rpos)+'"><b>'+p+'</b><span>'+t.toFixed(1)+'%</span></button>';}).join('');}
+  function rhand(){
+    $('rfiHand').innerHTML='<div class="hn">'+rsel+'</div><div class="small">'+kind(rsel)+'，'+combos(rsel)+' 种组合。各位置开池：</div><div class="rows">'+POS.map(function(p){var v=RFI[p][rsel]||[0,0];return '<div class="rowline"><b>'+p+'</b>'+bar(v[0],v[1])+'<span class="small">'+txt(v[0],v[1],'加注','平跟')+'</span></div>';}).join('')+'</div>';
+  }
+  function rview(){
+    var r=pctOf(RFI[rpos],0),c=pctOf(RFI[rpos],1);
+    $('rfiSum').innerHTML='加注 <b>'+r.toFixed(1)+'%</b>'+(c?'，平跟 <b>'+c.toFixed(1)+'%</b>':'')+'，弃牌 '+(100-r-c).toFixed(1)+'%，约 '+Math.round((r+c)/100*1326)+' 种组合';
+    var i=POS.indexOf(rpos),can=i>=1&&i<=3;$('rfiNew').disabled=!can;if(!can)$('rfiNew').checked=false;
+    $('rfiNewLab').textContent=can?'只高亮比 '+POS[i-1]+' 新增的牌':'只高亮比上一个位置新增的牌（SB 与 UTG 不适用）';
+    rg.update();rhand();
+    var sh=PK.shorthand(function(h){var v=RFI[rpos][h]||[0,0];return v[0]+v[1]>=50;});
+    var add='';if(can){var a=[];PK.CLASSES.forEach(function(h){if(isNew(h))a.push(h);});add='<h4>比 '+POS[i-1]+' 新增</h4><div class="chips">'+a.map(function(h){return '<span>'+h+'</span>';}).join('')+'</div>';}
+    $('rfiNote').innerHTML='<h4 style="margin-top:0">'+rpos+' 怎么开</h4><p>'+NOTE[rpos]+'</p><h4>范围速记（入池频率 ≥50%）</h4><p class="small" style="font-size:14px;line-height:1.7">'+sh+'</p>'+add;
+  }
+  $('rfiSeats').addEventListener('click',function(e){var b=e.target.closest('[data-p]');if(b){rpos=b.dataset.p;rseats();rview();}});
+  $('rfiNew').addEventListener('change',function(){rg.update();});
+  rseats();rview();
+
+  /* ---------- 面对开池 ---------- */
+  var op='CO', hero='BTN', vsel='A5s';
+  function heroes(o){return ORDER.slice(ORDER.indexOf(o)+1);}
+  var opSeg=PK.seg($('vsOpener'),POS.map(function(p){return [p,p];}),op,function(v){op=v;var hs=heroes(op);if(hs.indexOf(hero)<0)hero=hs[0];vseats();vview();});
+  var vg=PK.grid($('vsGrid'),{sel:vsel,get:function(h){var v=VS[op][hero][h]||[0,0];return [v[0],v[1],0];},onSelect:function(h){vsel=h;vhand();},aria:'面对开池的范围'});
+  function vseats(){$('vsSeats').innerHTML=heroes(op).map(function(p){var m=VS[op][p],t=pctOf(m,0)+pctOf(m,1);return '<button type="button" class="seat" data-p="'+p+'" aria-pressed="'+(p===hero)+'"><b>'+p+'</b><span>'+t.toFixed(1)+'%</span></button>';}).join('');}
+  function vhand(){
+    $('vsHand').innerHTML='<div class="hn">'+vsel+'</div><div class="small">面对 '+op+' 开池，各位置的做法：</div><div class="rows">'+heroes(op).map(function(p){var v=VS[op][p][vsel]||[0,0];return '<div class="rowline"><b>'+p+'</b>'+bar(v[0],v[1])+'<span class="small">'+txt(v[0],v[1],'3bet','跟注')+'</span></div>';}).join('')+'</div>';
+  }
+  var HERO={HJ:'只会面对 UTG 开池。UTG 范围很强，身后还有 4 个人，几乎只 3bet 或弃牌。',CO:'身后还有按钮和两个盲注，跟注只留给少量中对子和同花大牌。',BTN:'翻牌后永远最后行动，是最适合跟注的位置。中对子和同花大牌大多跟注，3bet 诈唬也多。',SB:'翻牌后第一个行动、大盲还在身后，跟注容易被挤压，所以几乎只 3bet 或弃牌。',BB:'已投入 1bb 且最后行动，赔率最好，所以跟注最多。'};
+  function vview(){
+    var m=VS[op][hero],r=pctOf(m,0),c=pctOf(m,1);
+    $('vsSum').innerHTML='3bet <b>'+r.toFixed(1)+'%</b>，跟注 <b>'+c.toFixed(1)+'%</b>，弃牌 '+(100-r-c).toFixed(1)+'%';
+    vg.update();vhand();
+    var g=function(h){return m[h]||[0,0];};
+    var b=PK.shorthand(function(h){return g(h)[0]>=50;}),cc=PK.shorthand(function(h){return g(h)[0]<50&&g(h)[1]>=50;}),mx=PK.shorthand(function(h){var v=g(h);return v[0]+v[1]>0&&v[0]<50&&v[1]<50;});
+    $('vsNote').innerHTML='<h4 style="margin-top:0">'+hero+' 面对 '+op+' 开池</h4><p>'+HERO[hero]+'</p><dl style="margin:0;font-size:14px;line-height:1.7"><dt class="small">以 3bet 为主</dt><dd style="margin:0 0 6px">'+b+'</dd><dt class="small">以跟注为主</dt><dd style="margin:0 0 6px">'+cc+'</dd><dt class="small">低频混合</dt><dd style="margin:0">'+mx+'</dd></dl>';
+    overview();
+  }
+  function overview(){
+    var H=ORDER.slice(1);
+    $('vsOverview').innerHTML='<thead><tr><th>开池＼你</th>'+H.map(function(p){return '<th class="c">'+p+'</th>';}).join('')+'</tr></thead><tbody>'+POS.map(function(o){return '<tr><th>'+o+'</th>'+H.map(function(p){var m=VS[o]&&VS[o][p];if(!m)return '<td class="c muted">–</td>';var cur=o===op&&p===hero;return '<td class="c'+(cur?' hl':'')+'"><button type="button" data-o="'+o+'" data-p="'+p+'" style="border:0;background:none;cursor:pointer;font:inherit;line-height:1.35"><span style="color:var(--red);font-weight:650">'+pctOf(m,0).toFixed(1)+'</span><br><span style="color:var(--felt);font-weight:650">'+pctOf(m,1).toFixed(1)+'</span></button></td>';}).join('')+'</tr>';}).join('')+'</tbody>';
+  }
+  $('vsSeats').addEventListener('click',function(e){var b=e.target.closest('[data-p]');if(b){hero=b.dataset.p;vseats();vview();}});
+  $('vsOverview').addEventListener('click',function(e){var b=e.target.closest('[data-o]');if(b){op=b.dataset.o;hero=b.dataset.p;opSeg.set(op);vseats();vview();}});
+  vseats();vview();
+
+  /* ---------- 练习 ---------- */
+  var mode='rfi',q=null,done=false,ok=0,n=0;
+  PK.seg($('qMode'),[['rfi','开池'],['vs','面对开池']],mode,function(v){mode=v;ok=n=0;next();});
+  var POOL=PK.CLASSES.filter(function(h){return POS.some(function(p){return RFI[p][h];});});
+  var SU=['s','h','d','c'];
+  function next(){
+    var all=$('qAll').checked,o,p,h=POOL[Math.floor(Math.random()*POOL.length)];
+    if(mode==='rfi'){p=all?POS[Math.floor(Math.random()*5)]:rpos;q={m:'rfi',p:p,h:h};$('qPos').textContent=p+'，前面全部弃牌';$('qA0').textContent='加注';$('qA1').textContent='平跟';}
+    else{if(all){var pairs=[];POS.forEach(function(oo){heroes(oo).forEach(function(pp){pairs.push([oo,pp]);});});var pr=pairs[Math.floor(Math.random()*pairs.length)];o=pr[0];p=pr[1];}else{o=op;p=hero;}
+      q={m:'vs',o:o,p:p,h:h};$('qPos').textContent=o+' 加注开池，你在 '+p;$('qA0').textContent='3bet';$('qA1').textContent='跟注';}
+    var s1=Math.floor(Math.random()*4),s2=h.length===3&&h[2]==='s'?s1:(s1+1+Math.floor(Math.random()*3))%4;
+    $('qCards').innerHTML=PK.cardHTML(h[0]+SU[s1],'lg')+PK.cardHTML(h[1]+SU[s2],'lg');
+    $('qFb').innerHTML='';done=false;document.querySelectorAll('.quiz .acts button').forEach(function(b){b.disabled=false;});
+    $('qScore').textContent=n?'答对 '+ok+' / '+n:'';
+  }
+  document.querySelector('.quiz .acts').addEventListener('click',function(e){
+    var b=e.target.closest('[data-a]');if(!b||done)return;done=true;var a=+b.dataset.a;
+    var v=q.m==='rfi'?(RFI[q.p][q.h]||[0,0]):(VS[q.o][q.p][q.h]||[0,0]),arr=[v[0],v[1],100-v[0]-v[1]];
+    var good=arr[a]>=25||arr[a]===Math.max.apply(null,arr);n++;if(good)ok++;
+    $('qFb').innerHTML='<b class="'+(good?'ok':'no')+'">'+(good?'正确':'不对')+'</b>'+q.h+'：'+txt(v[0],v[1],q.m==='rfi'?'加注':'3bet',q.m==='rfi'?'平跟':'跟注');
+    document.querySelectorAll('.quiz .acts button').forEach(function(x){x.disabled=true;});$('qScore').textContent='答对 '+ok+' / '+n;
+  });
+  $('qNext').addEventListener('click',next);$('qAll').addEventListener('change',next);
+  next();
+})();
+</script>
+</body>
+</html>

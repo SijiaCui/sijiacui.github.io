@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>方差与资金管理 · 德州扑克理论</title>
+<meta name="description" content="赢率与标准差、样本量与置信区间、方差模拟器、破产风险公式与所需买入数、各类牌局的资金管理参考。">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+<div class="shell">
+<nav class="side" id="side" aria-label="站点目录"></nav>
+<div>
+<header class="topbar"></header>
+<main><div class="page">
+
+<p class="kicker">工具与数据</p>
+<h1>方差与资金管理</h1>
+<p class="lede">一个每百手赢 5 个大盲的好玩家，每百手结果的标准差大约是 90 个大盲：噪声是信号的十几倍。不理解这一点，就会把运气当成实力，或者把正常的下风期当成打法出了问题。</p>
+<ul class="toc"><li><a href="#sd">赢率与标准差</a></li><li><a href="#sim">方差模拟器</a></li><li><a href="#ror">破产风险</a></li><li><a href="#br">资金管理参考</a></li></ul>
+
+<h2 id="sd">赢率与标准差</h2>
+<div class="prose">
+<p>现金局用 bb/100（每百手赢多少大盲）衡量赢率，用每百手结果的标准差（SD）衡量波动。N 手之后：</p>
+<div class="formula">期望盈利 = 赢率 × N / 100　　标准差 = SD × √(N / 100)</div>
+<p>所以期望随手数线性增长，波动只随平方根增长：打得越多，实力越能盖过运气，但需要的手数远比直觉多。</p>
+</div>
+<div class="tblwrap"><table class="tbl">
+<thead><tr><th>牌局</th><th class="r">常见 SD（bb/100）</th><th>说明</th></tr></thead>
+<tbody>
+<tr><td>无限注 满桌（9 人）</td><td class="r">60–80</td><td>范围紧、多人底池少</td></tr>
+<tr><td>无限注 6 人桌</td><td class="r">75–120（典型约 90）</td><td>最常见的线上牌局；松凶风格 SD 更高</td></tr>
+<tr><td>无限注 快速桌（Zoom 等）</td><td class="r">约 100</td><td>范围更宽，3bet 底池更多</td></tr>
+<tr><td>无限注 单挑</td><td class="r">100–140</td><td>每手都在争夺</td></tr>
+<tr><td>底池限注奥马哈（PLO）6 人桌</td><td class="r">120–160</td><td>胜率接近，经常全下</td></tr>
+</tbody></table></div>
+<p class="src prose">来源：PrimeDope 方差计算器给出的区间（经 PokerStrategy 论坛与 VIP-Grinders 转引）、DeucesCracked 方差计算器的典型值。请尽量用你自己追踪软件里的实际 SD。</p>
+
+<h2 id="sim">方差模拟器</h2>
+<div class="fig wide">
+<div class="grid2">
+<label class="field">真实赢率（bb/100）<input id="vWr" type="number" value="4" step="0.5"></label>
+<label class="field">标准差（bb/100）<input id="vSd" type="number" value="90" step="5"></label>
+<label class="field">手数<select id="vN"><option value="10000">1 万</option><option value="50000">5 万</option><option value="100000" selected>10 万</option><option value="250000">25 万</option><option value="500000">50 万</option></select></label>
+<label class="field">显示几条样本路径<select id="vK"><option>10</option><option selected>20</option><option>40</option></select></label>
+</div>
+<div class="ctrl"><button class="btn primary" id="vRun" type="button">重新模拟</button></div>
+<svg id="vChart" role="img" aria-label="资金曲线模拟"></svg>
+<div class="stats" id="vStats"></div>
+<p class="cap">每条细线是同一个玩家在平行世界里的一种可能结果（每 100 手按正态分布抽样）。粗线是期望，阴影是 95% 区间。下风统计基于 2000 条模拟路径（25 万手以上为 800 条）。</p>
+</div>
+<div class="prose">
+<h3>要多少手才能证明你是赢家</h3>
+<p>观测到的赢率本身也是带误差的估计。95% 置信区间约为 赢率 ± 1.96 × SD / √(N/100)。SD 为 90 时，10 万手的误差仍有约 ±5.6bb/100；要在 95% 置信度下确认一个真实 3bb/100 的赢率大于零，需要约 35 万手。</p>
+</div>
+
+<h2 id="ror">破产风险</h2>
+<div class="prose">
+<p>假设赢率和 SD 不变、永远不降级别，用资金 B（以大盲计）打下去，最终输光的概率近似为：</p>
+<div class="formula">破产风险 ≈ exp( −2 × 赢率 × B / SD² )　　所需资金 B = −ln(风险) × SD² / (2 × 赢率)<span class="eq">赢率与 SD 都以 bb/100 计</span></div>
+<p>SD 以平方进入公式：SD 翻倍，同样风险需要四倍资金。这个公式算的是“打无限久”的风险，比有限手数的模拟结果偏高，可以当作保守上限。</p>
+</div>
+<div class="fig">
+<div class="grid2">
+<label class="field">赢率（bb/100）<input id="rWr" type="number" value="3" step="0.5"></label>
+<label class="field">标准差（bb/100）<input id="rSd" type="number" value="90" step="5"></label>
+<label class="field">资金（买入数，每个 100bb）<input id="rB" type="number" value="40" step="5"></label>
+</div>
+<div id="rOut" style="margin-top:12px"></div>
+</div>
+
+<h2 id="br">资金管理参考</h2>
+<div class="tblwrap"><table class="tbl">
+<thead><tr><th>牌局</th><th>常见建议</th></tr></thead>
+<tbody>
+<tr><td>无限注满桌现金局</td><td>20–30 个买入（中等赢率时通常够用）</td></tr>
+<tr><td>无限注 6 人桌现金局</td><td>30–50 个买入</td></tr>
+<tr><td>单挑或高波动短码现金局</td><td>50–100 个买入</td></tr>
+<tr><td>大场多桌锦标赛（MTT）</td><td>至少 200–300 个买入；以此为主要收入的应更多</td></tr>
+</tbody></table></div>
+<div class="prose">
+<p class="src">来源：DeucesCracked《Poker Variance Explained》。这些数字假设你确实是赢家；赢率不确定时，宁可多留一些。</p>
+<ul>
+<li><strong>降级别不是失败。</strong>资金跌破预设线就降一级，是让破产风险保持在可控范围的主要手段。</li>
+<li><strong>按全下期望看结果。</strong>追踪软件里的“全下 EV 调整赢率”去掉了全下之后发牌的运气，比实际盈亏更能反映打法质量。</li>
+<li><strong>别用短期结果改打法。</strong>两万手的结果几乎说明不了什么。评估打法应该看决策本身是否符合理论，而不是盈亏曲线。</li>
+</ul>
+</div>
+
+</div></main>
+</div>
+</div>
+<script src="assets/js/core.js"></script>
+<script src="assets/js/ui.js"></script>
+<script>
+(function(){
+  var $=PK.$;
+  function gauss(){var u=0,v=0;while(u===0)u=Math.random();while(v===0)v=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v);}
+  function Phi(x){var t=1/(1+0.2316419*Math.abs(x)),d=0.3989423*Math.exp(-x*x/2),p=d*t*(0.3193815+t*(-0.3565638+t*(1.781478+t*(-1.821256+t*1.330274))));return x>0?1-p:p;}
+  function sim(){
+    var wr=+$('vWr').value,sd=+$('vSd').value,N=+$('vN').value,K=+$('vK').value,steps=N/100,stride=Math.max(1,Math.floor(steps/400));
+    var paths=[],min=0,max=0,ds10=0,ds20=0,ds40=0,loses=0,P=steps>2000?800:2000;
+    for(var p=0;p<P;p++){var x=0,peak=0,dd=0,pts=p<K?[[0,0]]:null;
+      for(var s=1;s<=steps;s++){x+=wr+sd*gauss();if(x>peak)peak=x;if(peak-x>dd)dd=peak-x;if(pts&&(s%stride===0||s===steps))pts.push([s*100,x]);}
+      if(pts){paths.push(pts);pts.forEach(function(q){if(q[1]<min)min=q[1];if(q[1]>max)max=q[1];});}
+      if(dd>=1000)ds10++;if(dd>=2000)ds20++;if(dd>=4000)ds40++;if(x<0)loses++;}
+    var band=[],bandLo=[];for(var s2=0;s2<=steps;s2+=stride){var m=wr*s2,e=1.96*sd*Math.sqrt(s2);band.push([s2*100,m+e]);bandLo.push([s2*100,m-e]);if(m+e>max)max=m+e;if(m-e<min)min=m-e;}
+    var series=paths.map(function(pt){return {pts:pt,cls:'l1 lthin'};});
+    series.push({pts:band,cls:'l2 lthin'});series.push({pts:bandLo,cls:'l2 lthin'});
+    series.push({pts:[[0,0],[N,wr*steps]],cls:'l2'});
+    var span=max-min,step=Math.pow(10,Math.floor(Math.log10(span/4))),yt=[];if(span/step>8)step*=2;for(var t=Math.ceil(min/step)*step;t<=max;t+=step)yt.push(t);
+    PK.lineChart($('vChart'),{w:700,h:320,xmin:0,xmax:N,ymin:min,ymax:max,xticks:[0,N/4,N/2,3*N/4,N],yticks:yt,fx:function(t){return t>=10000?(t/10000)+' 万':t;},fy:function(t){return Math.round(t/100)+' BI';},zero:0,xlab:'手数',ylab:'盈亏（买入，100bb）',series:series});
+    var pLose=Phi(-(wr*steps)/(sd*Math.sqrt(steps))),ci=1.96*sd/Math.sqrt(steps),need=Math.pow(1.96*sd/Math.max(0.01,wr),2)*100;
+    $('vStats').innerHTML=[['期望盈利',(wr*steps/100).toFixed(0)+' 个买入'],['最终仍然亏损的概率',PK.pct(pLose)],['观测赢率的 95% 区间',(wr-ci).toFixed(1)+' 到 '+(wr+ci).toFixed(1)],['经历 10 个买入以上下风',PK.pct(ds10/P,0)],['经历 20 个买入以上下风',PK.pct(ds20/P,0)],['经历 40 个买入以上下风',PK.pct(ds40/P,0)],['确认赢率大于 0 约需',Math.round(need).toLocaleString('en-US')+' 手']].map(function(x){return '<div class="stat"><span>'+x[0]+'</span><b style="font:700 19px/1.3 var(--serif)">'+x[1]+'</b></div>';}).join('');
+  }
+  ['vWr','vSd','vN','vK'].forEach(function(id){$(id).addEventListener('change',sim);});$('vRun').addEventListener('click',sim);sim();
+  function ror(){var wr=+$('rWr').value,sd=+$('rSd').value,B=(+$('rB').value)*100;
+    if(wr<=0){$('rOut').innerHTML='<p class="no">赢率不大于 0 时，长期破产风险为 100%。</p>';return;}
+    var r=Math.exp(-2*wr*B/(sd*sd));function need(x){return -Math.log(x)*sd*sd/(2*wr)/100;}
+    $('rOut').innerHTML='<div class="stats"><div class="stat"><span>破产风险</span><b class="big">'+PK.pct(r,1)+'</b></div><div class="stat"><span>风险 5% 需要</span><b class="big">'+need(0.05).toFixed(0)+' BI</b></div><div class="stat"><span>风险 1% 需要</span><b class="big">'+need(0.01).toFixed(0)+' BI</b></div><div class="stat"><span>风险 0.1% 需要</span><b class="big">'+need(0.001).toFixed(0)+' BI</b></div></div>';}
+  ['rWr','rSd','rB'].forEach(function(id){$(id).addEventListener('input',ror);});ror();
+})();
+</script>
+</body>
+</html>

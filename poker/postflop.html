@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>翻后策略 · 德州扑克理论</title>
+<meta name="description" content="范围优势与坚果优势、牌面纹理对持续下注频率和尺寸的影响（多套公开求解器数据对比）、过牌加注、领打、转牌与河牌、3bet 底池，附牌面分类器。">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+<div class="shell">
+<nav class="side" id="side" aria-label="站点目录"></nav>
+<div>
+<header class="topbar"></header>
+<main><div class="page">
+
+<p class="kicker"><span class="ht">♥︎</span>GTO 策略</p>
+<h1>翻后策略</h1>
+<p class="lede">翻后没法像翻前那样背图表：翻牌就有 1755 种策略上不同的组合。能迁移的是规律：谁的范围更强，强在哪里，筹码还剩多少。</p>
+<ul class="toc"><li><a href="#frame">两个优势</a></li><li><a href="#texture">牌面纹理与持续下注</a></li><li><a href="#classify">牌面分类器</a></li><li><a href="#range">开池位置的影响</a></li><li><a href="#defend">防守方：加注与领打</a></li><li><a href="#turn">转牌</a></li><li><a href="#river">河牌</a></li><li><a href="#3bp">3bet 底池</a></li><li><a href="#simple">简化打法</a></li></ul>
+
+<h2 id="frame">两个优势决定频率和尺寸</h2>
+<div class="cols">
+<div class="fig" style="margin:0"><h3>范围优势 → 下注频率</h3><p style="font-size:14.5px;margin:0">整个范围的平均胜率更高的一方，可以更频繁地下注，甚至用整个范围小注。翻前加注者在高张、干燥的牌面上通常有明显的范围优势，因为大牌更集中在他手里。</p></div>
+<div class="fig" style="margin:0"><h3>坚果优势 → 下注尺寸</h3><p style="font-size:14.5px;margin:0">一方能拥有而另一方很少拥有的最强牌（暗三条、两对、顺子），决定能不能下大注甚至超池。下大注时范围变得两极化：只用强牌和诈唬下注，中等牌过牌。</p></div>
+</div>
+<div class="prose" style="margin-top:14px">
+<p>再加两个修正项：<strong>位置</strong>放大两种优势（有位置一方下注更多）；<strong>SPR</strong> 决定需要多少下注才能在河牌前打光筹码（见<a href="math.html#geo">几何下注</a>）。一个典型例子：BTN 开池、BB 跟注，翻牌 A♣︎8♦︎3♥︎ 彩虹面。BB 的强 A 大多已经在翻前 3bet，弱 A 多已弃掉，BTN 同时拥有范围优势、坚果优势和位置，求解器的回答是用整个范围高频小注。</p>
+</div>
+
+<h2 id="texture">牌面纹理与持续下注：公开数据对比</h2>
+<div class="prose">
+<p>下面是三套公开发布的求解器汇总数据，场景都是 6 人桌 100bb、BTN 开池、BB 跟注、BB 过牌后 BTN 的翻牌决策。三套数据的<em>总频率</em>差别很大，但<em>方向</em>高度一致，这本身就是一课：</p>
+</div>
+<div class="fig wide">
+<div class="ctrl"><div id="srcSeg"></div></div>
+<div class="tblwrap" style="margin:0"><table class="tbl" id="texTbl"></table></div>
+<p class="cap" id="srcCap"></p>
+</div>
+<div class="prose">
+<h3>为什么总频率能差这么多</h3>
+<ul>
+<li><strong>下注尺寸菜单</strong>：GTO Wizard 公布的对比里，同样是 BTN 对 BB、全部 1755 种翻牌，最小尺寸为 33% 底池的解平均持续下注约 53%；最小尺寸为 27% 底池、且 BB 用更小更线性的 3bet 尺寸（因而跟注范围稍弱）的解，平均约 64%。RangeConverter 自己的 6max 100bb 汇总是 66%。</li>
+<li><strong>翻前范围</strong>：BB 的跟注范围里留了多少强牌，直接决定 BTN 能下注多少。GTO Gecko 的数据里，A♠︎7♥︎2♦︎ 上 BB 范围中 A 的占比（24.0%）几乎和 BTN（26.6%）一样多，结果 BTN 在这个 A 高牌面只下注 40%，在 K♠︎7♥︎2♦︎ 上却下注 82.9%。</li>
+<li><strong>抽水与精度</strong>：几套数据的抽水封顶不同（3bb 或 4bb），求解精度也不同。</li>
+</ul>
+<p>结论：别背某一个“总频率”，去理解方向。三套数据一致的地方：</p>
+<ul>
+<li><strong>对子面</strong>小注、高频：对子让坚果组合变少，翻前加注者的高张优势更突出。</li>
+<li><strong>单色面</strong>和<strong>连张面</strong>下注明显减少，大注比例上升：防守方的同花、顺子和两对更多。</li>
+<li><strong>9 或更小的低牌面</strong>，下注方更多用大尺寸，BB 领打和加注明显增加。</li>
+<li><strong>K 高、Q 高的干燥面</strong>是下注最多的牌面。</li>
+</ul>
+</div>
+
+<h2 id="classify">牌面分类器</h2>
+<p class="prose">输入一个翻牌，查看它属于哪几类，以及 ART/GTO 汇总数据在每一类上的平均做法（BTN 对 BB 单加注底池，100bb）。</p>
+<div class="fig">
+<div class="grid2"><label class="field">翻牌（如 Kh7d2c）<input id="flopIn" value="Kh7d2c"></label><div class="field">示例<div class="chips" id="flopEx" style="margin-top:2px"></div></div></div>
+<div id="flopShow" style="margin:12px 0 6px"></div>
+<div id="flopOut"></div>
+</div>
+
+<h2 id="range">开池位置改变一切</h2>
+<div class="split">
+<div class="prose">
+<p>同一张翻牌，开池者越靠前（范围越紧、越偏大牌），在低牌面上的范围优势越小。一组第三方求解器测试（开池者 vs BB，100bb）给出的持续下注频率：</p>
+<ul>
+<li>K♠︎7♥︎2♦︎ 这种高张干燥面，不论 UTG 还是 BTN 开池，都下注约 88% 到 90%。</li>
+<li>6-5-4 这种低连张面，从 UTG 的 19.7% 一路升到 BTN 的 69.8%：UTG 的范围几乎打不到这个牌面，BB 却有大量 87、73、两对和暗三条。</li>
+<li>K-9-4 双同花面，各位置都只下注约 33% 到 35%。</li>
+</ul>
+<p>这也解释了领打：BB 对 UTG 在 6-5-4 上主动下注很合理，因为坚果优势在 BB 一边。</p>
+</div>
+<figure class="fig" style="margin-top:0">
+<svg id="openerChart" role="img" aria-label="不同开池位置在三个牌面上的持续下注频率"></svg>
+<figcaption class="cap">数据：quintace-external.github.io《The 8 Pillars of Poker Strategy》（第三方模型，作者自述 EV 量级有已知误差，频率方向较可靠）。</figcaption>
+</figure>
+</div>
+
+<h2 id="defend">防守方：跟注、过牌加注与领打</h2>
+<div class="prose">
+<p>面对持续下注，BB 的选择是弃牌、跟注或过牌加注。ART/GTO 的汇总（BTN 对 BB，100bb，下注尺寸 33%/75%）：BB 平均弃牌 43.6%、跟注 36.3%、加注 20%；对子面加注最多（27.3%），9 或更小的低牌面其次（23.1%）。RangeConverter 的 6max 100bb 汇总里，面对 1/3 底池的小注，BB 跟注 51%、弃牌 34%、过牌加注约 14%，加注尺寸多为约 3.5 倍。</p>
+<ul>
+<li><strong>小注引来更多加注。</strong>Upswing 的讲解指出，持续下注越小，BB 过牌加注的频率越高；加注范围的构成基本不变，变的是频率。</li>
+<li><strong>低牌面是 BB 的主场。</strong>BB 的跟注范围里有更多小对子、同花连张和两张小牌，能组成暗三条、两对、顺子。</li>
+<li><strong>过牌加注要两极化。</strong>用强成牌和带补牌的听牌加注，中等成牌跟注。现实中常见的漏洞是只用超强牌加注，这会让对手放心地弃掉顶对以下的牌。</li>
+</ul>
+<h3>领打（donk bet）</h3>
+<p>翻前跟注的一方在翻牌主动先下注，叫领打。BTN 对 BB 时 BB 几乎总是过牌（ART/GTO：92.9% 过牌），因为 BB 的范围里有大量想便宜看牌的中等牌。例外是 BB 拥有坚果优势的牌面：前面那组第三方测试里，BB 对 CO 在 6-5-4 上领打 55.2%，5-4-3 上 36.6%，8-7-6 上 17.8%，T-9-8 上只有 3%，高张牌面接近 0。GTO Wizard 的汇总报告也显示，BB 对 UTG（40bb）领打最多的牌面全是 6-5-4、8-7-6 这类协调的中低牌。</p>
+</div>
+
+<h2 id="turn">转牌</h2>
+<div class="split">
+<div class="prose">
+<p>转牌的核心问题：这张牌改善了谁的范围？</p>
+<ul>
+<li><strong>对加注者有利</strong>：高张、完成同花或顺子的牌（防守方范围被封顶时尤其如此）、让公共牌最大牌成对的牌。</li>
+<li><strong>对防守方有利</strong>：连接低牌面的小牌，以及在翻牌<em>过牌-过牌</em>之后的大牌。翻牌没人下注时，防守方保留了全部高张，此时 A、K 反而可能更利于他。</li>
+<li><strong>延迟持续下注</strong>：翻牌过牌的加注者在转牌仍会大量下注，尤其是翻牌下注就不多的牌面：第三方测试中，6-5-4 翻牌只下注约 56%，过牌后转牌发空白牌时延迟下注升到 74%；而 K-K-5 这种翻牌已经高频下注的牌面，过牌后延迟下注降到 45%。</li>
+</ul>
+<p>右图是同一组测试中，加注者在 A-K-8 彩虹翻牌下注被跟注后，不同转牌的继续下注频率：2 到 7 以及 9 这类空白牌几乎全部继续下注（约 86% 到 90%）；Q、J、T 会让防守方的顺子听牌成牌，A、K 让公共牌顶部成对，这些转牌上的下注降到 38% 到 56%；8 让公共牌底部成对，约 64%。</p>
+</div>
+<figure class="fig" style="margin-top:0">
+<svg id="turnChart" role="img" aria-label="A-K-8 翻牌后不同转牌的继续下注频率"></svg>
+<figcaption class="cap">CO 对 BB，A-K-8 彩虹翻牌，转牌继续下注频率。数据：quintace-external.github.io（第三方模型）。</figcaption>
+</figure>
+</div>
+
+<h2 id="river">河牌</h2>
+<div class="prose">
+<p>河牌没有后续街，所以是最“干净”的博弈，最接近<a href="theory.html#toy">极化玩具博弈</a>：</p>
+<ul>
+<li><strong>下注要么为价值、要么为诈唬。</strong>价值下注的标准是：被跟注时一半以上的时间领先于对手的跟注范围。中等牌过牌摊牌。</li>
+<li><strong>诈唬比例由尺寸决定</strong>：下注 1 倍底池时，下注范围里诈唬应占约 1/3；半池时约 1/4。超出这个比例，对手全跟就能赚钱。</li>
+<li><strong>诈唬挑选看阻断</strong>：优先选择阻断对手跟注牌（例如持有对方可能用来抓诈的顶对牌张）、不阻断对手弃牌牌（例如落空的听牌）的组合。</li>
+<li><strong>超池下注</strong>需要坚果优势加上对手范围被封顶：例如对手在前面街只跟注不加注，不太可能有最强的几手牌。</li>
+<li><strong>阻挡下注</strong>（block bet）：无位置一方用小注拿薄价值、并阻止对手下大注。对手面对小注常常加注诈唬过度或不足，这是重要的剥削点。</li>
+</ul>
+</div>
+
+<h2 id="3bp">3bet 底池</h2>
+<div class="prose">
+<p>3bet 底池 SPR 只有 4 到 6，翻前 3bet 者的范围又比开池者强得多，所以持续下注通常更频繁、尺寸更小：剩余筹码少，小注也能在河牌前打光。同一组第三方测试中 SB 在单加注底池与 3bet 底池的持续下注频率对比：</p>
+</div>
+<div class="tblwrap"><table class="tbl">
+<thead><tr><th>翻牌</th><th class="r">SB 单加注底池</th><th class="r">SB 3bet 底池</th><th>解读</th></tr></thead>
+<tbody>
+<tr><td>K-7-2 彩虹</td><td class="r">65.4%</td><td class="r">99.7%</td><td class="small">3bet 范围大牌更集中，几乎全范围下注</td></tr>
+<tr><td>K-K-5</td><td class="r">79.4%</td><td class="r">98.6%</td><td class="small">对子高张面，同理</td></tr>
+<tr><td>A-9-4 彩虹</td><td class="r">61.6%</td><td class="r">85.7%</td><td class="small"></td></tr>
+<tr><td>K-9-4 双同花</td><td class="r">9.8%</td><td class="r">57.5%</td><td class="small">听牌多的牌面，3bet 底池仍能下注过半</td></tr>
+<tr><td>6-5-4</td><td class="r">3.9%</td><td class="r">32.0%</td><td class="small">低连张，对方范围打得更好</td></tr>
+<tr><td>T-9-8</td><td class="r">25.6%</td><td class="r">5.8%</td><td class="small">例外：3bet 范围的大牌在这里几乎全部落空</td></tr>
+</tbody></table></div>
+<p class="src prose">数据：quintace-external.github.io Table 10（第三方模型）。</p>
+
+<h2 id="simple">简化打法</h2>
+<div class="prose">
+<p>完整的混合策略很难在实战中执行。有玩家用 GTO Wizard 的翻牌报告分析了约 1100 个 BTN 对 BB 的翻牌，提炼出一套 BTN 的简化规则，可以作为起点：</p>
+<ol>
+<li>对子面：整个范围下注 1/3 底池。</li>
+<li>单色面：整个范围过牌。</li>
+<li>出现 A 和另一张大牌：用强成对以上的牌和卡顺下注 2/3 底池以上，其余过牌。</li>
+<li>其他不连张的彩虹面：整个范围下注 1/3 底池。</li>
+<li>连张彩虹面：最大牌 Q 或以上时整个范围下注 1/3 底池，否则再细分。</li>
+</ol>
+<p>简化必然有代价：对手如果知道你单色面从不下注，就可以在转牌放心地抢夺底池。简化规则适合作为默认，再逐步加入例外。</p>
+<p class="src">来源：Judah Chambers《Simple GTO-based heuristics: BTN vs BB》（Substack）。</p>
+</div>
+
+</div></main>
+</div>
+</div>
+<script src="assets/js/core.js"></script>
+<script src="assets/js/ui.js"></script>
+<script>
+(function(){
+  var $=PK.$;
+  /* ---------- 三套数据 ---------- */
+  var ART={cap:'ART/GTO：184 个代表性翻牌按出现频率加权；抽水 5% 封顶 3bb；下注尺寸 33%/75%。“BB 领打/加注”为 BB 先下注的频率与面对下注时的加注频率。',
+    cols:['牌面类型','占全部翻牌','BTN 下注','其中 33%','其中 75%','BB 领打','BB 弃牌','BB 加注'],
+    rows:[['全部','100%',85.2,60.8,24.4,7.1,43.6,20],['A 高','20.4%',84,64.6,19.5,4.3,43.7,17],['K 高','17.5%',89.3,70.8,18.6,5.7,44,19.5],['Q 高','16.2%',94.7,69.7,24.9,3.3,45.9,18.9],['J 高','13.6%',87.3,64,23.3,4.9,43.6,21.2],['T 高','9.6%',81.2,52.4,28.8,5.6,43.4,21.8],['9 或更小','22.7%',76.7,44.8,31.9,15.4,41.2,23.1],
+      ['单色','5.2%',77.5,56.6,20.8,9.9,42.4,20.8],['彩虹','39.8%',88.5,67.5,21.1,7.5,43.9,19.9],['双色','55.1%',83.5,56.3,27.2,6.6,43.6,20.1],['对子','16.9%',87.2,79.8,7.4,16.5,47.8,27.3],['三条','0.2%',99.7,88.4,11.3,11.9,63.2,20.5],['不成对','82.8%',84.7,56.8,28,5.1,42.8,18.7],['连张（最大与最小牌相差 ≤4 个点）','14.8%',76.4,46,30.4,13.1,44.4,21.5],['不连张','68.1%',86.5,59.1,27.4,3.4,42.6,18.2]]};
+  var GECKO={cap:'GTO Gecko：PioSolver 求解全部 1755 种翻牌（代表 22,100 种）；抽水 5% 封顶 4bb；下注尺寸 33%/75%。只公布了 BTN 的下注数据。',
+    cols:['牌面类型','BTN 下注','其中 33%','其中 75%','过牌'],
+    rows:[['全部',46.6,27.8,18.9,53.4],['彩虹',53.5,32.8,20.7,46.5],['双色',43.6,24.8,18.8,56.3],['单色',25.5,19.9,5.6,74.5],['对子',57.9,47.6,10.3,42.1],['三条',86.6,45.6,40.9,13.4],['连张',40.2,22.2,18,59.8],['K♠︎7♥︎2♦︎',82.9,70,12.9,17.1],['A♠︎7♥︎2♦︎',40,35,5,60]]};
+  var GTOW={cap:'前两行来自 GTO Wizard 官方博客《Why doesn’t my solution match GTO Wizard?》（1755 种翻牌平均）；第三行来自 RangeConverter 文章，使用其 Range Viewer 的 6max 100bb 汇总（1755 种翻牌），未注明抽水。',
+    cols:['解的设定','BTN 平均持续下注','备注'],
+    rows:[['最小尺寸 33% 底池（General）','约 53%','BB 用较大、较两极的 3bet 尺寸，跟注范围略强'],['最小尺寸 27% 底池（Basic）','约 64%','BB 用较小、较线性的 3bet 尺寸，跟注范围略弱'],['RangeConverter 6max 100bb 汇总','66%','面对 1/3 底池：BB 跟注 51%、弃牌 34%、过牌加注约 14%']]};
+  var SRC={art:ART,gecko:GECKO,gtow:GTOW},cur='art';
+  function bar(a,b){return PK.mixBar([[a,'var(--red)'],[b,'var(--gold)']]);}
+  function draw(){var d=SRC[cur],h='<thead><tr>'+d.cols.map(function(c,i){return '<th'+(i?' class="r"':'')+'>'+c+'</th>';}).join('')+(cur!=='gtow'?'<th>33% / 75%</th>':'')+'</tr></thead><tbody>';
+    d.rows.forEach(function(r,ri){h+='<tr'+(ri===0&&cur!=='gtow'?' class="hl"':'')+'>'+r.map(function(c,i){return '<td'+(i?' class="r"':'')+'>'+(typeof c==='number'?c.toFixed(1)+'%':c)+'</td>';}).join('');
+      if(cur==='art')h+='<td>'+bar(r[3],r[4])+'</td>';else if(cur==='gecko')h+='<td>'+bar(r[2],r[3])+'</td>';h+='</tr>';});
+    $('texTbl').innerHTML=h+'</tbody>';$('srcCap').textContent=d.cap+(cur!=='gtow'?' 条形图：红＝33% 底池，金＝75% 底池。':'');}
+  PK.seg($('srcSeg'),[['art','ART/GTO'],['gecko','GTO Gecko（PioSolver）'],['gtow','GTO Wizard 与 RangeConverter']],cur,function(v){cur=v;draw();});draw();
+
+  /* ---------- 牌面分类器 ---------- */
+  var EX=['Kh7d2c','As8d3h','Jh8h3c','6s5d4h','Ks8s3s','8c8d3h','Qh9h4d','Ah5c5d','Td9c8h'];
+  $('flopEx').innerHTML=EX.map(function(e){return '<span style="cursor:pointer" data-f="'+e+'">'+e+'</span>';}).join('');
+  $('flopEx').addEventListener('click',function(e){var s=e.target.closest('[data-f]');if(s){$('flopIn').value=s.dataset.f;classify();}});
+  function row(name){for(var i=0;i<ART.rows.length;i++)if(ART.rows[i][0]===name)return ART.rows[i];return null;}
+  function classify(){
+    var c=PK.parseCards($('flopIn').value);
+    if(!c||c.length!==3||new Set(c).size!==3){$('flopShow').innerHTML='';$('flopOut').innerHTML='<p class="no">请输入 3 张不重复的牌，例如 Kh7d2c。</p>';return;}
+    $('flopShow').innerHTML=c.map(function(x){return PK.cardHTML(PK.cardStr(x),'lg');}).join('');
+    var r=c.map(function(x){return x>>2;}).sort(function(a,b){return b-a;}),s=new Set(c.map(function(x){return x&3;})).size,u=new Set(r).size;
+    var hi=r[0]>=8?{12:'A 高',11:'K 高',10:'Q 高',9:'J 高',8:'T 高'}[r[0]]:'9 或更小';
+    var suit=s===1?'单色':s===2?'双色':'彩虹', pair=u===1?'三条':u===2?'对子':'不成对';
+    var conn=null;if(u===3){var span=r[0]-r[2];conn=(span<=4||(r[0]===12&&r[1]<=3))?'连张（最大与最小牌相差 ≤4 个点）':'不连张';}
+    var cats=[hi,suit,pair].concat(conn?[conn]:[]);
+    var h='<div class="tblwrap" style="margin:0"><table class="tbl"><thead><tr><th>所属类别</th><th class="r">BTN 下注</th><th class="r">33%</th><th class="r">75%</th><th class="r">BB 领打</th><th class="r">BB 加注</th></tr></thead><tbody>';
+    cats.forEach(function(k){var x=row(k);if(x)h+='<tr><td>'+k+'</td><td class="r">'+x[2]+'%</td><td class="r">'+x[3]+'%</td><td class="r">'+x[4]+'%</td><td class="r">'+x[5]+'%</td><td class="r">'+x[7]+'%</td></tr>';});
+    h+='</tbody></table></div>';
+    var tips=[];
+    if(pair==='对子'||pair==='三条')tips.push('对子面：坚果组合少，翻前加注者通常小注高频。但 BB 在对子面加注也最多，要准备好应对过牌加注。');
+    if(suit==='单色')tips.push('单色面：下注明显减少。持有该花色 A 的牌（阻断坚果同花）是很好的下注或诈唬候选。');
+    if(conn&&conn.indexOf('连张')===0)tips.push('连张面：防守方的两对和顺子更多，下注减少、大注比例上升，BB 领打和加注增加。');
+    if(hi==='9 或更小')tips.push('低牌面：BB 的范围打得更好。开池者位置越靠前（范围越紧），越该多过牌。');
+    if((hi==='K 高'||hi==='Q 高')&&suit==='彩虹'&&pair==='不成对'&&(!conn||conn==='不连张'))tips.push('高张干燥面：开池者范围优势最大的一类，求解器普遍高频小注。');
+    if(hi==='A 高')tips.push('A 高牌面：结果取决于 BB 跟注范围里留了多少 A。BB 把强 A 都拿去 3bet 时 BTN 可以大量下注；反之下注会明显减少（GTO Gecko 数据里 A♠︎7♥︎2♦︎ 只下注 40%）。');
+    $('flopOut').innerHTML=h+(tips.length?'<ul style="margin-top:12px">'+tips.map(function(t){return '<li>'+t+'</li>';}).join('')+'</ul>':'')+'<p class="cap">类别平均值不等于这张具体翻牌的解，用来建立方向感。</p>';
+  }
+  $('flopIn').addEventListener('input',classify);classify();
+
+  /* ---------- 开池位置图 ---------- */
+  var openers=['UTG','MP','CO','BTN'],data=[['K-7-2 彩虹',[90.1,88.1,87,87.6],'l1'],['6-5-4',[19.7,36.3,55.5,69.8],'l2'],['K-9-4 双同花',[34.4,35.4,34.6,33],'l3']];
+  PK.lineChart($('openerChart'),{w:440,h:260,xmin:-0.2,xmax:3.6,ymin:0,ymax:100,xticks:[0,1,2,3],fx:function(t){return openers[t];},yticks:[0,25,50,75,100],fy:function(t){return t+'%';},ylab:'持续下注频率',
+    series:data.map(function(d){return {pts:d[1].map(function(v,i){return [i,v];}),cls:d[2],label:d[0],labelAt:3};})});
+  /* ---------- 转牌图 ---------- */
+  var cards='A K Q J T 9 8 7 6 5 4 3 2'.split(' '),ak8=[51.5,38,56.3,50.5,51.5,89.5,64.1,87.1,88.6,86.4,87.9,86.6,86.8];
+  var W=440,H=230,m=34,bw=(W-m-8)/13,s='';
+  [0,25,50,75,100].forEach(function(t){var y=H-26-(t/100)*(H-50);s+='<line class="gridl" x1="'+m+'" x2="'+(W-6)+'" y1="'+y+'" y2="'+y+'"/><text x="'+(m-6)+'" y="'+(y+4)+'" text-anchor="end">'+t+'%</text>';});
+  cards.forEach(function(c,i){var v=ak8[i],h=v/100*(H-50),x=m+i*bw;s+='<rect x="'+(x+2)+'" y="'+(H-26-h)+'" width="'+(bw-4)+'" height="'+h+'" rx="2" fill="'+(v<70?'var(--red)':'var(--blue)')+'"/><text x="'+(x+bw/2)+'" y="'+(H-10)+'" text-anchor="middle">'+c+'</text>';});
+  var tc=$('turnChart');tc.setAttribute('viewBox','0 0 '+W+' '+H);tc.classList.add('chart');tc.innerHTML=s;
+})();
+</script>
+</body>
+</html>
