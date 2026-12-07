@@ -1,0 +1,115 @@
+/* Home page (layout: acad) — AcadHomepage-style sidebar + compact publication list */
+:root {
+  --accent: #00369f;
+  --muted-badge: #5b6472;
+  --text: #333;
+  --heading: #222;
+  --link: #0b5cad;
+  --link-hover: #06386b;
+  --line: #e6e6e6;
+  --soft: #f3f7fc;
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  font-family: "Source Sans 3", -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+  font-size: 16px;
+  line-height: 1.6;
+  color: var(--text);
+  background: #fff;
+}
+a { color: var(--link); text-decoration: none; }
+a:hover { color: var(--link-hover); text-decoration: underline; }
+
+/* Top bar */
+.acad-top {
+  position: sticky; top: 0; z-index: 10;
+  background: rgba(255, 255, 255, 0.96);
+  border-bottom: 1px solid var(--line);
+}
+.acad-nav {
+  max-width: 1200px; margin: 0 auto; padding: 12px 24px;
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+}
+.acad-brand { font-size: 18px; font-weight: 700; color: var(--heading); white-space: nowrap; }
+.acad-links { display: flex; gap: 22px; font-size: 15px; overflow-x: auto; white-space: nowrap; scrollbar-width: none; }
+.acad-links::-webkit-scrollbar { display: none; }
+.acad-links a { color: #444; padding: 6px 0; }
+
+/* Two columns */
+.acad-wrap {
+  max-width: 1200px; margin: 0 auto; padding: 36px 24px 56px;
+  display: flex; flex-wrap: wrap; gap: 48px; align-items: flex-start;
+}
+.acad-side { flex: 1 1 240px; max-width: 280px; display: flex; flex-direction: column; gap: 14px; }
+.acad-main { flex: 999 1 560px; min-width: 0; }
+
+.acad-avatar { width: 180px; height: 180px; border-radius: 50%; object-fit: cover; border: 1px solid #ddd; padding: 4px; }
+.acad-name { font-size: 22px; font-weight: 700; color: var(--heading); line-height: 1.3; }
+.acad-bio { font-size: 15px; color: #555; }
+.acad-contact { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; font-size: 15px; color: #444; }
+.acad-contact li { display: flex; align-items: center; gap: 10px; }
+.acad-contact a { color: #444; display: flex; align-items: center; gap: 10px; }
+.acad-contact a:hover { color: var(--link-hover); }
+.acad-contact svg { width: 16px; height: 16px; flex: none; color: #666; }
+
+@media (min-width: 900px) {
+  .acad-side { position: sticky; top: 84px; }
+}
+
+/* Content */
+.acad-main h2 {
+  margin: 40px 0 14px; padding-bottom: 6px;
+  font-size: 26px; font-weight: 700; color: var(--heading);
+  border-bottom: 1px solid var(--line);
+  display: flex; align-items: center; gap: 10px;
+  scroll-margin-top: 72px;
+}
+.acad-main h2::before { content: ""; width: 10px; height: 10px; border-radius: 2px; background: var(--accent); flex: none; }
+.acad-main > h2:first-child { margin-top: 0; }
+.acad-main p { margin: 0 0 12px; }
+.acad-main ul { margin: 0; padding-left: 20px; }
+.acad-main li { margin: 0 0 6px; }
+.acad-main .callout { padding: 12px 16px; border-radius: 8px; background: var(--soft); color: #1d3557; }
+.acad-main .muted { font-size: 14px; color: #666; }
+
+/* Publications */
+.pub-list { display: flex; flex-direction: column; gap: 16px; }
+.pub-year { display: flex; align-items: center; gap: 12px; font-size: 15px; font-weight: 700; color: #555; margin-top: 4px; }
+.pub-year::after { content: ""; flex: 1; height: 1px; background: var(--line); }
+.pub { display: flex; gap: 20px; align-items: flex-start; }
+.pub-fig {
+  flex: 0 0 176px; aspect-ratio: 16 / 9; border-radius: 6px; overflow: hidden;
+  border: 1px solid #dde4ee; background: #fff;
+  display: flex; align-items: center; justify-content: center;
+}
+.pub-fig img { width: 100%; height: 100%; object-fit: contain; display: block; }
+.pub-fig--empty { background: #f3f6fa; border: 1px dashed #b9c6d6; }
+.pub-fig--empty svg { width: 62%; }
+.pub-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.pub-title { font-weight: 700; font-size: 16px; line-height: 1.4; }
+span.pub-title { color: var(--link); }
+.pub-authors { font-size: 14px; }
+.pub-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; font-size: 14px; color: #666; }
+.pub-badge { font-size: 12px; font-weight: 600; font-style: normal; color: #fff; background: var(--muted-badge); padding: 1px 8px; border-radius: 4px; }
+.pub-badge--accepted { background: var(--accent); }
+.pub-list--text .pub-text { gap: 2px; }
+.acad-main ul ul { margin-top: 4px; }
+.acad-main li > ul > li { margin-bottom: 2px; }
+
+.acad-foot { border-top: 1px solid var(--line); padding: 18px 24px; text-align: center; font-size: 13px; color: #666; }
+
+/* Phone */
+@media (max-width: 640px) {
+  .acad-nav { padding: 10px 16px; }
+  .acad-wrap { padding: 20px 16px 40px; gap: 24px; }
+  .acad-side { max-width: none; flex-direction: row; flex-wrap: wrap; align-items: center; gap: 12px 16px; }
+  .acad-avatar { width: 96px; height: 96px; padding: 3px; }
+  .acad-who { flex: 1 1 160px; }
+  .acad-contact { flex: 1 1 100%; flex-direction: row; flex-wrap: wrap; gap: 6px 16px; }
+  .acad-main h2 { font-size: 22px; margin-top: 32px; }
+  .pub { gap: 12px; }
+  .pub-fig { flex-basis: 104px; }
+}
