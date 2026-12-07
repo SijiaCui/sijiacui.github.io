@@ -53,7 +53,7 @@ a:hover { color: var(--link-hover); text-decoration: underline; }
 .acad-contact li { display: flex; align-items: center; gap: 10px; }
 .acad-contact a { color: #444; display: flex; align-items: center; gap: 10px; }
 .acad-contact a:hover { color: var(--link-hover); }
-.acad-contact i { color: #666; width: 16px; text-align: center; }
+.acad-contact svg { width: 16px; height: 16px; flex: none; color: #666; }
 
 @media (min-width: 900px) {
   .acad-side { position: sticky; top: 84px; }
@@ -95,6 +95,9 @@ span.pub-title { color: var(--link); }
 .pub-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; font-size: 14px; color: #666; }
 .pub-badge { font-size: 12px; font-weight: 600; font-style: normal; color: #fff; background: var(--muted-badge); padding: 1px 8px; border-radius: 4px; }
 .pub-badge--accepted { background: var(--accent); }
+.pub-list--text .pub-text { gap: 2px; }
+.acad-main ul ul { margin-top: 4px; }
+.acad-main li > ul > li { margin-bottom: 2px; }
 
 .acad-foot { border-top: 1px solid var(--line); padding: 18px 24px; text-align: center; font-size: 13px; color: #666; }
 

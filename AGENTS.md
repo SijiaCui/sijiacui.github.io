@@ -1,7 +1,8 @@
-# Agent Guidelines for Academic Pages (academicpages.github.io, v.0.9.x)
+# Notes for coding agents
 
-**This file contains important information for coding agents working in this repo.**
+This is Sijia Cui's personal homepage: plain Jekyll 4 with one custom layout, no third-party theme. See `README.md` for where content lives.
 
-`academicpages.github.io` is a Jekyll theme for academic, professional, and personal portfolio-oriented websites. The the typical use pattern is to "Use this template" to "Create a new repository" (see [Creating a repository from a template](https://docs.github.com/en/repositories/creating-and-managing-repositories/creating-a-repository-from-a-template)) where the user will then make their own edits to customize the template to create their own personal GitHub pages website. 
-
-If a user has created a personal website, there is **no need** to create a pull request back to the `academicpages.github.io` repository.
+- Every page uses `_layouts/acad.html` (set in `_config.yml` defaults). Keep the site self-contained: no theme gems, no icon fonts (icons are inline SVG).
+- Papers are data in `_publications/` (collection output is off). The home page and CV render them through `_includes/acad-publications.html`, sorted by `date`, newest first.
+- Keep `_includes/acad-publications.html` output free of indentation and blank lines so kramdown passes it through as raw HTML.
+- Deploys happen from `master` via `.github/workflows/jekyll.yml`.

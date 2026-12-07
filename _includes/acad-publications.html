@@ -8,16 +8,19 @@
     venue_short – venue line on the home page (falls back to venue)
     arxiv       – link to the paper
     figure      – framework / method figure, e.g. /images/papers/seer.png (a placeholder is shown when empty)
+  Pass style="text" for a list without figures (used on the CV).
   Kept on single lines so kramdown passes it through as raw HTML.
 {%- endcomment -%}
 {%- assign pubs = site.publications | sort: "date" | reverse -%}
 {%- assign last_year = "" -%}
-<div class="pub-list">
+{%- assign text_only = false -%}{%- if include.style == "text" -%}{%- assign text_only = true -%}{%- endif -%}
+<div class="pub-list{% if text_only %} pub-list--text{% endif %}">
 {%- for paper in pubs -%}
 {%- assign year = paper.date | date: "%Y" -%}
 {%- if year != last_year -%}<div class="pub-year"><span>{{ year }}</span></div>{%- assign last_year = year -%}{%- endif -%}
 <div class="pub">
-{%- if paper.figure and paper.figure != "" -%}
+{%- if text_only -%}
+{%- elsif paper.figure and paper.figure != "" -%}
 {%- if paper.figure contains "://" -%}{%- assign fig = paper.figure -%}{%- else -%}{%- assign fig = paper.figure | relative_url -%}{%- endif -%}
 <a class="pub-fig" href="{{ fig }}"><img src="{{ fig }}" alt="{{ paper.short | default: paper.title }} framework figure" loading="lazy"></a>
 {%- else -%}
