@@ -9,7 +9,7 @@ redirect_from:
 
 ## About Me {#about}
 
-I am a Ph.D. candidate (expected June 2027) at the [Institute of Automation, Chinese Academy of Sciences](http://www.ia.ac.cn/), in the National Key Laboratory of Cognition and Decision Intelligence for Complex Systems, advised by Prof. [Bo Xu (徐波)](https://ia.cas.cn/rcdw/yjy/202404/t20240425_7131767.html) and Prof. [Bo Xu (徐博)](https://ia.cas.cn/rcdw/yjy/202404/t20240422_7129817.html). I work on making large models **reason and act better through post-training**, with a bias toward ideas that survive contact with production-scale training.
+I am a Ph.D. candidate (expected June 2027) at the [Institute of Automation, Chinese Academy of Sciences](http://www.ia.ac.cn/), in the [National Key Laboratory of Cognition and Decision Intelligence for Complex Systems](http://www.ia.cas.cn/jgsz/kyxt/fzxtrz/), advised by Prof. [Bo Xu (徐波)](https://ia.cas.cn/rcdw/yjy/202404/t20240425_7131767.html) and Prof. [Bo Xu (徐博)](https://ia.cas.cn/rcdw/yjy/202404/t20240422_7129817.html). I work on making large models **reason and act better through post-training**, with a bias toward ideas that survive contact with production-scale training.
 
 My research covers **LLM post-training** (RLHF / RLVR, reward modeling), **reinforcement learning** (GRPO-family algorithms, multi-task reward design), **LLM agents** (tool use, memory, planning, multi-agent games) and **test-time reasoning** (process verification). Currently I focus on RL post-training at scale, including multi-expert on-policy distillation (MOPD) for large LLMs.
 
