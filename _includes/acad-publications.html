@@ -7,6 +7,7 @@
     authors     – author list (HTML allowed, bold your own name)
     venue_short – venue line on the home page (falls back to venue)
     arxiv       – link to the paper
+    code        – link to the code repository (shown as "Code")
     figure      – framework / method figure, e.g. /images/papers/seer.png (a placeholder is shown when empty)
   Pass style="text" for a list without figures (used on the CV).
   Kept on single lines so kramdown passes it through as raw HTML.
@@ -29,7 +30,7 @@
 <div class="pub-text">
 {%- if paper.arxiv -%}<a class="pub-title" href="{{ paper.arxiv }}">{{ paper.title }}</a>{%- else -%}<span class="pub-title">{{ paper.title }}</span>{%- endif -%}
 <span class="pub-authors">{{ paper.authors | default: paper.citation }}</span>
-<span class="pub-meta">{%- if paper.badge -%}<span class="pub-badge{% if paper.status == 'accepted' %} pub-badge--accepted{% endif %}">{{ paper.badge }}</span>{%- endif -%}<em>{{ paper.venue_short | default: paper.venue }}</em>{%- if paper.arxiv -%}<a href="{{ paper.arxiv }}">arXiv</a>{%- endif -%}</span>
+<span class="pub-meta">{%- if paper.badge -%}<span class="pub-badge{% if paper.status == 'accepted' %} pub-badge--accepted{% endif %}">{{ paper.badge }}</span>{%- endif -%}<em>{{ paper.venue_short | default: paper.venue }}</em>{%- if paper.arxiv -%}<a href="{{ paper.arxiv }}">arXiv</a>{%- endif -%}{%- if paper.code -%}<a href="{{ paper.code }}">Code</a>{%- endif -%}</span>
 </div>
 </div>
 {%- endfor -%}

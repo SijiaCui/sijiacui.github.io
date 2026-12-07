@@ -28,6 +28,7 @@ status: accepted                # accepted | review | preprint
 authors: '<b>Sijia Cui</b>, A. Author, B. Author'
 venue_short: 'NeurIPS 2026'     # venue line on the home page
 arxiv: 'https://arxiv.org/abs/xxxx.xxxxx'
+code: 'https://github.com/user/repo'   # optional, shown as a "Code" link
 figure: /images/papers/method.png   # framework figure; a placeholder shows while empty
 ```
 
