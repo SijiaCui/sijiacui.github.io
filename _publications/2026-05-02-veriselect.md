@@ -11,5 +11,5 @@ badge: 'Under review'
 status: review
 authors: '<b>Sijia Cui</b>, et al.'
 venue_short: 'Under review at ICASSP 2027'
-figure: # framework figure, e.g. /images/papers/veriselect.png
+figure: /images/papers/veriselect.png   # source: /images/papers/veriselect.svg
 ---

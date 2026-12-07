@@ -1,0 +1,83 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 270" width="1440" height="810" font-family="Inter, 'Source Sans 3', 'Helvetica Neue', Arial, sans-serif">
+  <!-- TUMS: Enhancing Tool-use Abilities of LLMs with Multi-structure Handlers (He et al., ICONIP 2024, arXiv:2505.08402) -->
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse">
+      <path d="M0 0L10 5L0 10z" fill="#5b6472"/>
+    </marker>
+    <marker id="sm" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="4" markerHeight="4" orient="auto">
+      <path d="M0 0L10 5L0 10z" fill="#b07a45"/>
+    </marker>
+    <rect id="s" x="-8" y="-6" width="16" height="12" rx="3" fill="#eaf0fb" stroke="#00369f" stroke-width="1.3"/>
+    <rect id="p" x="-8" y="-6" width="16" height="12" rx="3" fill="#d9730d"/>
+    <rect id="q" x="-6" y="-5" width="12" height="10" rx="2.5" fill="#fff" stroke="#d9730d" stroke-width="1.3"/>
+  </defs>
+  <rect width="480" height="270" fill="#fff"/>
+
+  <!-- Intent recognizer -->
+  <rect x="10" y="22" width="154" height="74" rx="12" fill="#eaf0fb" stroke="#00369f" stroke-width="2"/>
+  <text x="87" y="55" text-anchor="middle" font-size="16" font-weight="800" fill="#00369f">Intent Recognizer</text>
+  <text x="87" y="76" text-anchor="middle" font-size="12" font-style="italic" fill="#2b4f9a">question → hint</text>
+
+  <!-- Task decomposer -->
+  <rect x="184" y="22" width="154" height="74" rx="12" fill="#eaf0fb" stroke="#00369f" stroke-width="2"/>
+  <text x="261" y="55" text-anchor="middle" font-size="16" font-weight="800" fill="#00369f">Task Decomposer</text>
+  <text x="261" y="76" text-anchor="middle" font-size="12" font-style="italic" fill="#2b4f9a">next subtask + tool</text>
+
+  <!-- Executor -->
+  <rect x="360" y="22" width="110" height="74" rx="12" fill="#e9f5ee" stroke="#2f8f5b" stroke-width="1.8"/>
+  <text x="415" y="55" text-anchor="middle" font-size="16.5" font-weight="800" fill="#1f6b43">Executor</text>
+  <text x="415" y="76" text-anchor="middle" font-size="12" font-style="italic" fill="#3d7a57">returns result</text>
+
+  <!-- Question -->
+  <rect x="10" y="124" width="108" height="122" rx="10" fill="#fff" stroke="#8a96a8" stroke-width="1.5"/>
+  <path d="M10 134a10 10 0 0 1 10-10h88a10 10 0 0 1 10 10v20h-108z" fill="#f1f3f7"/>
+  <path d="M10 154h108" stroke="#d6dce5" stroke-width="1.2"/>
+  <text x="64" y="144" text-anchor="middle" font-size="11.5" font-weight="700" fill="#333">Question</text>
+  <g font-size="10.5" font-style="italic" fill="#555">
+    <text x="20" y="184">“Which flights</text>
+    <text x="20" y="200">from ATL were</text>
+    <text x="20" y="216">delayed?”</text>
+  </g>
+
+  <!-- Subtask processor with multi-structure handlers -->
+  <rect x="134" y="124" width="336" height="122" rx="12" fill="#fdf1e4" stroke="#d9730d" stroke-width="2"/>
+  <text x="148" y="146" font-size="16" font-weight="800" fill="#b35c00">Subtask Processor</text>
+  <text x="458" y="146" text-anchor="end" font-size="11.5" font-style="italic" fill="#a0560a">multi-structure handlers</text>
+  <path d="M246 158V238M358 158V238" stroke="#e5b98c" stroke-width="1.2" stroke-dasharray="3 3"/>
+
+  <!-- Direct -->
+  <g stroke="#b07a45" stroke-width="1.3" fill="none" marker-end="url(#sm)">
+    <path d="M178 186H205"/>
+  </g>
+  <use href="#s" x="168" y="186"/><use href="#p" x="216" y="186"/>
+  <text x="190" y="222" text-anchor="middle" font-size="13" font-weight="800" fill="#b35c00">Direct</text>
+  <text x="190" y="236" text-anchor="middle" font-size="9.5" font-style="italic" fill="#a0560a">few parameters</text>
+
+  <!-- Parallel -->
+  <g stroke="#b07a45" stroke-width="1.3" fill="none">
+    <path d="M270 186C280 186 280 170 290 170M270 186H290M270 186C280 186 280 202 290 202"/>
+    <path d="M302 170C312 170 312 186 322 186M302 186H322M302 202C312 202 312 186 322 186" marker-end="url(#sm)"/>
+  </g>
+  <use href="#s" x="264" y="186"/><use href="#q" x="296" y="170"/><use href="#q" x="296" y="186"/><use href="#q" x="296" y="202"/><use href="#p" x="333" y="186"/>
+  <text x="302" y="222" text-anchor="middle" font-size="13" font-weight="800" fill="#b35c00">Parallel</text>
+  <text x="302" y="236" text-anchor="middle" font-size="9.5" font-style="italic" fill="#a0560a">many parameters</text>
+
+  <!-- Serial -->
+  <g stroke="#b07a45" stroke-width="1.3" fill="none" marker-end="url(#sm)">
+    <path d="M376 186H384"/><path d="M396 186H404"/><path d="M416 186H424"/><path d="M436 186H443"/>
+  </g>
+  <use href="#s" x="370" y="186"/><use href="#q" x="390" y="186"/><use href="#q" x="410" y="186"/><use href="#q" x="430" y="186"/><use href="#p" x="453" y="186"/>
+  <text x="414" y="222" text-anchor="middle" font-size="13" font-weight="800" fill="#b35c00">Serial</text>
+  <text x="414" y="236" text-anchor="middle" font-size="9.5" font-style="italic" fill="#a0560a">complex tools (SQL)</text>
+
+  <!-- Flow -->
+  <g stroke="#5b6472" stroke-width="2" fill="none" marker-end="url(#arr)">
+    <path d="M64 124V98"/>
+    <path d="M164 59H184"/>
+    <path d="M261 96V122"/>
+    <path d="M415 124V98"/>
+    <path d="M360 59H340"/>
+  </g>
+  <text x="267" y="114" font-size="10" fill="#5b6472">subtask, tool</text>
+  <text x="409" y="114" text-anchor="end" font-size="10" fill="#5b6472">parameters</text>
+</svg>

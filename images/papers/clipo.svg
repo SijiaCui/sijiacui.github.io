@@ -1,0 +1,78 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 270" width="1440" height="810" font-family="Inter, 'Source Sans 3', 'Helvetica Neue', Arial, sans-serif">
+  <!-- CLIPO: Contrastive Learning in Policy Optimization Generalizes RLVR (Cui et al., arXiv:2603.10101) -->
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse">
+      <path d="M0 0L10 5L0 10z" fill="#5b6472"/>
+    </marker>
+    <marker id="arrA" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="4.5" markerHeight="4.5" orient="auto-start-reverse">
+      <path d="M0 0L10 5L0 10z" fill="#d9730d"/>
+    </marker>
+  </defs>
+  <rect width="480" height="270" fill="#fff"/>
+
+  <!-- Policy -->
+  <rect x="10" y="30" width="96" height="150" rx="12" fill="#eaf0fb" stroke="#00369f" stroke-width="2"/>
+  <text x="58" y="94" text-anchor="middle" font-size="20" font-weight="800" fill="#00369f">Policy</text>
+  <text x="54" y="124" text-anchor="middle" font-size="24" font-style="italic" fill="#00369f">π<tspan font-size="13" dy="5">θ</tspan></text>
+  <text x="58" y="150" text-anchor="middle" font-size="12" font-style="italic" fill="#2b4f9a">RLVR policy</text>
+
+  <!-- Group rollouts with verifiable rewards -->
+  <rect x="136" y="30" width="100" height="150" rx="10" fill="#fff" stroke="#8a96a8" stroke-width="1.5"/>
+  <path d="M136 40a10 10 0 0 1 10-10h80a10 10 0 0 1 10 10v18h-100z" fill="#f1f3f7"/>
+  <path d="M136 58h100" stroke="#d6dce5" stroke-width="1.2"/>
+  <text x="186" y="49" text-anchor="middle" font-size="11.5" font-weight="700" fill="#333">Rollouts</text>
+  <g font-size="13" font-style="italic" fill="#333">
+    <text x="148" y="88">y<tspan font-size="9" dy="3">1</tspan></text>
+    <text x="148" y="114">y<tspan font-size="9" dy="3">2</tspan></text>
+    <text x="148" y="140">y<tspan font-size="9" dy="3">3</tspan></text>
+    <text x="148" y="166">y<tspan font-size="9" dy="3">4</tspan></text>
+  </g>
+  <g stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M174 83l3.5 3.5 6.5-7" stroke="#2d6cdf"/>
+    <path d="M174.5 105.5l8 8M182.5 105.5l-8 8" stroke="#d64545"/>
+    <path d="M174 135l3.5 3.5 6.5-7" stroke="#2d6cdf"/>
+    <path d="M174.5 157.5l8 8M182.5 157.5l-8 8" stroke="#d64545"/>
+  </g>
+  <g font-family="'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="11.6" font-weight="700" fill="#00369f">
+    <text x="196" y="88">r=1</text>
+    <text x="196" y="114" fill="#8a96a8">r=0</text>
+    <text x="196" y="140">r=1</text>
+    <text x="196" y="166" fill="#8a96a8">r=0</text>
+  </g>
+
+  <!-- Contrastive head: the key idea -->
+  <rect x="266" y="30" width="204" height="150" rx="12" fill="#fdf1e4" stroke="#d9730d" stroke-width="2"/>
+  <text x="368" y="58" text-anchor="middle" font-size="19" font-weight="800" fill="#b35c00">Contrastive Head</text>
+  <text x="368" y="76" text-anchor="middle" font-size="12" font-style="italic" fill="#a0560a">InfoNCE over correct rollouts</text>
+  <rect x="280" y="86" width="176" height="82" rx="8" fill="#fff" stroke="#efc9a0" stroke-width="1.2"/>
+  <text x="288" y="100" font-size="10" font-style="italic" fill="#8a96a8">embedding e(y)</text>
+  <ellipse cx="334" cy="131" rx="29" ry="21" fill="#eaf0fb" stroke="#2d6cdf" stroke-width="1.4" stroke-dasharray="4 3"/>
+  <circle cx="322" cy="125" r="5.5" fill="#2d6cdf"/>
+  <circle cx="345" cy="124" r="5.5" fill="#2d6cdf"/>
+  <circle cx="334" cy="140" r="5.5" fill="#2d6cdf"/>
+  <g stroke="#d9730d" stroke-width="1.8" fill="none" marker-end="url(#arrA)">
+    <path d="M288 131h14"/>
+    <path d="M380 131h-14"/>
+  </g>
+  <text x="334" y="163" text-anchor="middle" font-size="10" font-weight="700" fill="#b35c00">pull together</text>
+  <circle cx="418" cy="108" r="5.5" fill="#d64545"/>
+  <circle cx="436" cy="146" r="5.5" fill="#d64545"/>
+
+  <!-- Final reward -->
+  <rect x="136" y="200" width="334" height="48" rx="10" fill="#fff" stroke="#8a96a8" stroke-width="1.5"/>
+  <text x="148" y="228" font-size="11" font-style="italic" fill="#5b6472">final reward</text>
+  <text x="318" y="231" text-anchor="middle" font-size="20" font-weight="800" fill="#333"><tspan fill="#00369f">r′ = r</tspan> + <tspan fill="#d9730d">r</tspan><tspan fill="#d9730d" font-size="12" dy="-8">CL</tspan></text>
+
+  <!-- Flow -->
+  <g stroke="#5b6472" stroke-width="2" fill="none" marker-end="url(#arr)">
+    <path d="M106 105H134"/>
+    <path d="M236 105H264"/>
+    <path d="M186 180V198"/>
+    <path d="M368 180V198"/>
+    <path d="M136 224H58V182"/>
+  </g>
+  <text x="250" y="97" text-anchor="middle" font-size="10" font-style="italic" fill="#5b6472">h(y)</text>
+  <text x="193" y="193" font-size="10" font-weight="700" fill="#00369f">r</text>
+  <text x="375" y="193" font-size="10" font-weight="700" fill="#d9730d">r<tspan font-size="7.5" dy="-4">CL</tspan></text>
+  <text x="97" y="217" text-anchor="middle" font-size="10" fill="#5b6472">update</text>
+</svg>

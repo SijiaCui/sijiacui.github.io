@@ -11,5 +11,5 @@ badge: 'IEEE TC 2023'
 status: accepted
 authors: 'Y. Tao, <b>Sijia Cui</b>, W. Xu, H. Yin, D. Yu, W. Liang, X. Cheng'
 venue_short: 'IEEE Transactions on Computers, 72(9), 2023'
-figure: # framework figure, e.g. /images/papers/byzantine-fl.png
+figure: /images/papers/byzantine-fl.png   # source: /images/papers/byzantine-fl.svg
 ---

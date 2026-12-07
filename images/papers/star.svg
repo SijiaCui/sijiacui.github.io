@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 270" width="1440" height="810" font-family="Inter, 'Source Sans 3', 'Helvetica Neue', Arial, sans-serif">
+  <!-- STAR: Efficient Preference-based RL via Dual Regularization (Bai et al., NeurIPS 2025) -->
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse">
+      <path d="M0 0L10 5L0 10z" fill="#5b6472"/>
+    </marker>
+    <marker id="arrA" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse">
+      <path d="M0 0L10 5L0 10z" fill="#d9730d"/>
+    </marker>
+  </defs>
+  <rect width="480" height="270" fill="#fff"/>
+
+  <!-- Limited preference feedback -->
+  <rect x="10" y="54" width="90" height="188" rx="10" fill="#e9f5ee" stroke="#2f8f5b" stroke-width="1.8"/>
+  <g transform="translate(19 78)">
+    <rect width="72" height="76" rx="6" fill="#fff" stroke="#9cc9ae" stroke-width="1.2"/>
+    <path d="M10 20l12-8 12 6 12-9 14 5" fill="none" stroke="#2d6cdf" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="10" cy="20" r="2.6" fill="#2d6cdf"/><circle cx="60" cy="14" r="2.6" fill="#2d6cdf"/>
+    <text x="36" y="45" text-anchor="middle" font-size="15" font-weight="800" fill="#1f6b43">≻</text>
+    <path d="M10 62l12 4 12-9 12 7 14-6" fill="none" stroke="#d64545" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="10" cy="62" r="2.6" fill="#d64545"/><circle cx="60" cy="58" r="2.6" fill="#d64545"/>
+  </g>
+  <text x="55" y="186" text-anchor="middle" font-size="15" font-weight="700" fill="#1f6b43">Feedback</text>
+  <text x="55" y="202" text-anchor="middle" font-size="11" fill="#3d7a57">limited labels</text>
+
+  <!-- Reward model -->
+  <rect x="136" y="54" width="152" height="72" rx="12" fill="#eaf0fb" stroke="#00369f" stroke-width="2"/>
+  <text x="212" y="86" text-anchor="middle" font-size="19" font-weight="800" fill="#00369f">Reward Model</text>
+  <text x="212" y="107" text-anchor="middle" font-size="12" font-style="italic" fill="#2b4f9a">r̂ψ, Bradley–Terry</text>
+
+  <!-- Policy -->
+  <rect x="136" y="170" width="152" height="72" rx="12" fill="#eaf0fb" stroke="#00369f" stroke-width="2"/>
+  <text x="212" y="202" text-anchor="middle" font-size="19" font-weight="800" fill="#00369f">Policy</text>
+  <text x="212" y="223" text-anchor="middle" font-size="12" font-style="italic" fill="#2b4f9a">πϕ, TD3 actor–critic</text>
+
+  <!-- Dual regularization group -->
+  <text x="394" y="38" text-anchor="middle" font-size="13" font-weight="800" fill="#d9730d">Dual Regularization</text>
+  <rect x="314" y="46" width="160" height="204" rx="12" fill="none" stroke="#d9730d" stroke-width="1.3" stroke-dasharray="4 3"/>
+
+  <!-- PMR -->
+  <rect x="322" y="54" width="144" height="72" rx="12" fill="#fdf1e4" stroke="#d9730d" stroke-width="2"/>
+  <text x="394" y="82" text-anchor="middle" font-size="21" font-weight="800" fill="#b35c00">PMR</text>
+  <text x="394" y="100" text-anchor="middle" font-size="11.5" font-style="italic" fill="#a0560a">preference margin reg.</text>
+  <text x="394" y="116" text-anchor="middle" font-family="'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="9.5" fill="#d9730d">gap → log((1−ε)/ε)</text>
+
+  <!-- Policy regularization -->
+  <rect x="322" y="170" width="144" height="72" rx="12" fill="#fdf1e4" stroke="#d9730d" stroke-width="2"/>
+  <text x="394" y="198" text-anchor="middle" font-size="19" font-weight="800" fill="#b35c00">Policy Reg.</text>
+  <text x="394" y="216" text-anchor="middle" font-family="'DejaVu Sans Mono', Menlo, Consolas, monospace" font-size="10.5" fill="#d9730d">KL(πϕ ‖ πb)</text>
+  <text x="394" y="232" text-anchor="middle" font-size="10" font-style="italic" fill="#a0560a">πb ∝ exp Qξ, conservative</text>
+
+  <!-- Regularizers act on the two learners -->
+  <g stroke="#d9730d" stroke-width="2" fill="none" marker-end="url(#arrA)">
+    <path d="M322 90H290"/>
+    <path d="M322 206H290"/>
+  </g>
+
+  <!-- Loop: feedback -> reward model -> relabel -> policy -> query -->
+  <g stroke="#5b6472" stroke-width="2" fill="none" marker-end="url(#arr)">
+    <path d="M100 90H134"/>
+    <path d="M212 126V168"/>
+    <path d="M136 206H102"/>
+  </g>
+  <text x="118" y="82" text-anchor="middle" font-size="10" fill="#5b6472">prefs</text>
+  <text x="219" y="151" font-size="10" fill="#5b6472">relabel buffer</text>
+  <text x="118" y="198" text-anchor="middle" font-size="10" fill="#5b6472">query</text>
+</svg>
