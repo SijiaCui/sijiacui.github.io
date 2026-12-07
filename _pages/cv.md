@@ -8,7 +8,8 @@ redirect_from:
 ## Education {#education}
 
 - *2022.09 – 2027.06 (expected)*, **Ph.D.** in Pattern Recognition and Intelligent Systems, Institute of Automation, Chinese Academy of Sciences
-    - State Key Laboratory of Cognition and Decision Intelligence for Complex Systems
+    - National Key Laboratory of Cognition and Decision Intelligence for Complex Systems
+    - Advisors: Prof. [Bo Xu (徐波)](https://ia.cas.cn/rcdw/yjy/202404/t20240425_7131767.html) and Prof. [Bo Xu (徐博)](https://ia.cas.cn/rcdw/yjy/202404/t20240422_7129817.html)
     - GPA 3.7/4.0; Outstanding Student Award
 - *2018.09 – 2022.06*, **B.E.** in Computer Science and Technology, Shandong University (Taishan Scholar Class)
     - GPA 3.8/4.0, rank 5/17; academic scholarship
