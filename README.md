@@ -13,7 +13,6 @@ Personal homepage of Sijia Cui, built with plain Jekyll and deployed to GitHub P
 | Page layout | `_layouts/acad.html` |
 | Publication list | `_includes/acad-publications.html` |
 | Styles | `assets/css/acad.css` |
-| Poker theory site (`/poker`) | `poker/` (standalone static HTML, no layout) |
 
 ## Adding a paper
 
