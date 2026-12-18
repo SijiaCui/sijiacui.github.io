@@ -17,6 +17,7 @@ My research covers **LLM post-training** (RLHF / RLVR, reward modeling), **reinf
 
 ## News {#news}
 
+- *2026.12*: **CLIPO** accepted to ICLR 2027.
 - *2025.11*: Joined the RLHF team of **Alibaba Qwen** as a post-training algorithm intern.
 - *2025*: **SEER** accepted to EMNLP 2025.
 - *2025*: **STAR** accepted to NeurIPS 2025.
