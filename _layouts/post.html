@@ -1,0 +1,13 @@
+---
+layout: acad
+---
+<article class="post">
+<header class="post-head">
+<h1 class="post-title">{{ page.title }}</h1>
+<div class="post-meta">{{ page.date | date: "%Y-%m-%d" }}</div>
+</header>
+<div class="post-body">
+{{ content }}
+</div>
+<p class="post-back"><a href="{{ '/blog/' | relative_url }}">← All posts</a></p>
+</article>
