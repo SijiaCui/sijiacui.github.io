@@ -113,3 +113,17 @@ span.pub-title { color: var(--link); }
   .pub { gap: 12px; }
   .pub-fig { flex-basis: 104px; }
 }
+
+/* Blog */
+.post-list { display: flex; flex-direction: column; gap: 18px; margin-top: 8px; }
+.post-item { display: flex; flex-direction: column; gap: 6px; }
+.post-item-series { font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: #555; }
+.post-item-title { font-weight: 700; font-size: 17px; }
+.post-item-desc { font-size: 15px; color: #444; }
+.post-meta { font-size: 14px; color: #666; }
+.post-cite summary { cursor: pointer; font-size: 14px; color: var(--link); }
+.post-bib { margin: 6px 0 0; padding: 12px 14px; overflow-x: auto; font-size: 13px; background: #f6f8fa; border-radius: 4px; }
+.post-title { margin: 0 0 6px; font-size: 30px; line-height: 1.25; color: var(--heading); }
+.post-head { margin-bottom: 20px; }
+.post-body code { font-size: 14px; padding: 1px 4px; background: #f6f8fa; border-radius: 4px; }
+.post-back { margin-top: 28px; }

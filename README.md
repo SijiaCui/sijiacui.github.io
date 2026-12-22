@@ -10,7 +10,10 @@ Personal homepage of Sijia Cui, built with plain Jekyll and deployed to GitHub P
 | Home page text (About, News, Honors, Education, Internships) | `_pages/about.md` |
 | CV page | `_pages/cv.md` |
 | One file per paper | `_publications/*.md` |
-| Page layout | `_layouts/acad.html` |
+| Blog page (your posts + recommended reading) | `_pages/blog.md` |
+| Your own blog posts | `_posts/YYYY-MM-DD-slug.md` → `/blog/slug/` |
+| Recommended posts by others (links + citations) | `_data/reading.yml` |
+| Page layout | `_layouts/acad.html` (posts: `_layouts/post.html`) |
 | Publication list | `_includes/acad-publications.html` |
 | Styles | `assets/css/acad.css` |
 

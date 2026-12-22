@@ -1,0 +1,41 @@
+# Blog posts by other people that I recommend. Shown on /blog/ as links with citations.
+# Each entry can hold one or more posts (e.g. a series); every post links to its original page.
+- posts:
+    - title: "Scaling Laws, Carefully"
+      author: "Lilian Weng"
+      published: "June 24, 2026"
+      url: "https://lilianweng.github.io/posts/2026-06-24-scaling-laws/"
+  bibtex: |
+    @article{weng2026scaling,
+      title   = {Scaling Laws, Carefully},
+      author  = {Weng, Lilian},
+      journal = {lilianweng.github.io},
+      year    = {2026},
+      month   = {June},
+      url     = "https://lilianweng.github.io/posts/2026-06-24-scaling-laws/"
+    }
+- series: "RL Training Notes (Jiaqi Wang)"
+  posts:
+    - title: "RL Training Notes (1): A Practical Guide to Reading Trajectories"
+      author: "Jiaqi Wang (王家琪)"
+      published: "December 2026"
+      url: "https://kokolerk.github.io/blog/rl-trajectory-audit/"
+    - title: "RL Training Notes (2): From SFT to RL — Data Selection and Adaptive Sampling"
+      author: "Jiaqi Wang (王家琪)"
+      published: "December 2026"
+      url: "https://kokolerk.github.io/blog/rl-data-selection/"
+  bibtex: |
+    @misc{wang2026rltrajectory,
+      title  = {RL Training Notes (1): A Practical Guide to Reading Trajectories},
+      author = {Wang, Jiaqi},
+      year   = {2026},
+      month  = {December},
+      url    = "https://kokolerk.github.io/blog/rl-trajectory-audit/"
+    }
+    @misc{wang2026rldata,
+      title  = {RL Training Notes (2): From SFT to RL -- Data Selection and Adaptive Sampling},
+      author = {Wang, Jiaqi},
+      year   = {2026},
+      month  = {December},
+      url    = "https://kokolerk.github.io/blog/rl-data-selection/"
+    }
